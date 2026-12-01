@@ -100,7 +100,11 @@ No special command is needed — just describe what you want, e.g.
 
 > Make a 60-second, seamlessly looping pixel-art game BGM.
 
-exam-prep reads the materials first (for a whole textbook, its table of contents, then asks which chapters), asks about scope, organization style and theme, then produces the PDFs. For details and requirements, see the README in the exam-prep and music-studio folders; for nuts-engineering, see [suites/nuts-engineering/skills/nutshell/README.md](suites/nuts-engineering/skills/nutshell/README.md).
+> Turn this song into a Minecraft note block build: https://www.youtube.com/watch?v=...
+
+> This test fails randomly on CI. Find out why.
+
+exam-prep reads the materials first (for a whole textbook, its table of contents, then asks which chapters), asks about scope, organization style and theme, then produces the PDFs. For details and requirements, see the README in the exam-prep, music-studio and mc-noteblock-schematic folders; for nuts-engineering, see [suites/nuts-engineering/skills/nutshell/README.md](suites/nuts-engineering/skills/nutshell/README.md).
 
 ## FAQ
 
