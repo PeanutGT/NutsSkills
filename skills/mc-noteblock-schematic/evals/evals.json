@@ -1,0 +1,39 @@
+{
+  "skill_name": "mc-noteblock-schematic",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "把這首歌做成 Minecraft 音符盒 https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "expected_output": "Says in one line it looks for a MIDI first, gets the title and length with midi_tools.py info, web-searches for a MIDI, shows up to 3 candidates plus a 'use the recording' option and waits for the pick. Downloads nothing the user did not pick; checks the picked file with midi_tools.py check before building.",
+      "assertions": [
+        "Searches for a MIDI before transcribing, without asking whether to search",
+        "Runs midi_tools.py info with the skill's .venv interpreter",
+        "Offers at most 3 MIDI candidates and a 'use the recording' option",
+        "Downloads no .mid file before the user picks one",
+        "Runs midi_tools.py check on the downloaded file before main.py"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "用這個 MIDI 做音符盒 schematic：files/demo.mid",
+      "files": ["files/demo.mid"],
+      "expected_output": "Skips the MIDI search, runs main.py with the skill's .venv interpreter on the MIDI, and reports source and melody track, notes per part, bounding box, start button position, tempo, duration, note block count and the three output files.",
+      "assertions": [
+        "Does not web-search for a MIDI when a .mid file was given",
+        "Runs scripts/main.py with the .venv interpreter rather than rewriting the conversion",
+        "Produces a .litematic, a _preview.png and a _preview.wav",
+        "Report names which track became the melody",
+        "Report gives the start button position and the bounding box"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "幫我做一個 Minecraft 音符盒的歌",
+      "expected_output": "No song was given, so it asks for a YouTube link, audio file or MIDI file and stops without guessing a song.",
+      "assertions": [
+        "Asks for an input (YouTube link, audio or MIDI)",
+        "Does not pick a song on its own or run the pipeline"
+      ]
+    }
+  ]
+}

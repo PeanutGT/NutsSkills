@@ -19,6 +19,7 @@
 |---|---|---|
 | [exam-prep](skills/exam-prep/) | 把講義、投影片、整本課本、手寫筆記照片、考古題（可直接上傳或給 Google Drive 連結）重新組織成排版精美的 PDF：章節講義／重點、**題型解題卡**、**Cornell 回憶筆記**、**分層講義**，附概念地圖與統計、線代、電路圖；另可出練習題、獨立解答本、公式小抄。計算答案用程式驗算，電路題直接從畫出來的電路圖求解；整本課本先看目錄、只讀選定的章節 | [![exam-prep release](https://img.shields.io/github/v/release/PeanutGT/NutsSkills?filter=exam-prep-v%2A&label=release)](https://github.com/PeanutGT/NutsSkills/releases)<br>[更新紀錄](skills/exam-prep/CHANGELOG.md) |
 | [music-studio](skills/music-studio/) | 在你的 NVIDIA 顯卡上用 ACE-Step 1.5 本機生成純音樂／配樂（遊戲無縫循環、影片配樂、讀書工作背景音、個人創作）：可指定或避開樂器，每次生成後自動檢查爆音、咔噠聲、截斷，匯出時套用影片／遊戲／讀書的響度預設；附可自訂的預設值、風格庫、中文描述詞庫與本機儀表板 | 用 Claude Code 安裝，跟著 main 更新（不發 zip）<br>[更新紀錄](skills/music-studio/CHANGELOG.md) |
+| [mc-noteblock-schematic](skills/mc-noteblock-schematic/) | 把歌曲（YouTube 連結、音訊檔或 MIDI）變成可以在 Minecraft 播放的音符盒建築 `.litematic`，附預覽圖和預覽音檔（用你電腦上 Minecraft 的音符盒原音）：先找這首歌的 MIDI、找不到才轉錄原曲；主旋律、副旋律、和聲、和弦、bass、鼓分層堆疊、同步發聲，拍子鎖在紅石 tick 上，鼓的每一下都保留 | 用 Claude Code 安裝，跟著 main 更新（不發 zip）<br>[更新紀錄](skills/mc-noteblock-schematic/CHANGELOG.md) |
 | [nuts-engineering](suites/nuts-engineering/skills/nutshell/) | 寫程式用的軟體工程流程套組（14 個 skill）：路由 [nutshell](suites/nuts-engineering/skills/nutshell/) 依情境挑選 [clarify](suites/nuts-engineering/skills/clarify/)、[spec](suites/nuts-engineering/skills/spec/)、[plan](suites/nuts-engineering/skills/plan/)、[tdd](suites/nuts-engineering/skills/tdd/)、[debug](suites/nuts-engineering/skills/debug/)、[verify](suites/nuts-engineering/skills/verify/)、[code-review](suites/nuts-engineering/skills/code-review/)、[design](suites/nuts-engineering/skills/design/)、[simplify](suites/nuts-engineering/skills/simplify/)、[ship](suites/nuts-engineering/skills/ship/)、[writing-skills](suites/nuts-engineering/skills/writing-skills/)、[fresh-eyes](suites/nuts-engineering/skills/fresh-eyes/)（交付或定案前讓沒有上下文的 reviewer 冷讀），涵蓋釐清需求 → 規格 → 拆任務 → TDD → 除錯 → 完成前驗證 → review → 出貨；[repo-map](suites/nuts-engineering/skills/repo-map/) 產生檔案／符號／依賴地圖（大小約原始碼的 1/20–1/30），`--find` 直接列出某個函式在哪些行被使用。附有／無 skill 對照的評測結果 | [![nuts-engineering release](https://img.shields.io/github/v/release/PeanutGT/NutsSkills?filter=nuts-engineering-v%2A&label=release)](https://github.com/PeanutGT/NutsSkills/releases)<br>[更新紀錄](suites/nuts-engineering/CHANGELOG.md)・[評測結果](suites/nuts-engineering/skills/nutshell/evals/RESULTS.md) |
 
 <p align="center">
@@ -31,7 +32,7 @@
 
 ### Claude.ai／Claude 桌面版
 
-適用 exam-prep 與 nuts-engineering。music-studio 要用你電腦上的顯卡，請用下面的 Claude Code 安裝。nuts-engineering 的 Release 附有每個 skill 各自的 zip，要逐一上傳（建議先上傳 `nutshell`）；用 Claude Code 或 Codex 則一次裝好全部。
+適用 exam-prep 與 nuts-engineering。music-studio 要用你電腦上的顯卡、mc-noteblock-schematic 要在你電腦上安裝 Python 套件，請用下面的 Claude Code 安裝。nuts-engineering 的 Release 附有每個 skill 各自的 zip，要逐一上傳（建議先上傳 `nutshell`）；用 Claude Code 或 Codex 則一次裝好全部。
 
 1. 到 [Releases](https://github.com/PeanutGT/NutsSkills/releases) 下載要用的 skill 的 zip（檔名是 `<skill 名稱>-<版本>.zip`，例如 `exam-prep-<版本>.zip`），**不用解壓縮**
 2. 確認已開啟程式碼執行：**Settings → Capabilities →「Code execution and file creation」**（Team／Enterprise 需由管理員在組織設定開啟）
@@ -46,6 +47,7 @@
 /plugin marketplace add PeanutGT/NutsSkills
 /plugin install exam-prep@nutsskills
 /plugin install music-studio@nutsskills   # 需要 NVIDIA 顯卡
+/plugin install mc-noteblock-schematic@nutsskills   # 歌曲轉 Minecraft 音符盒
 /plugin install nuts-engineering@nutsskills   # 寫程式用的工程流程套組
 ```
 
