@@ -1,0 +1,9 @@
+{
+  "name": "mc-noteblock-schematic",
+  "description": "Turn a song (YouTube link, audio file or MIDI) into a playable Minecraft note block .litematic schematic with a preview image and preview WAV. Looks for a MIDI version first; melody, counter-melody, choir, chords, bass and complete drums on stacked decks.",
+  "author": {
+    "name": "PeanutGT",
+    "url": "https://github.com/PeanutGT"
+  },
+  "license": "Apache-2.0"
+}

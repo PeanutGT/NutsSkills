@@ -1,0 +1,24 @@
+yt-dlp
+# demucs 4.0.x saves stems with torchaudio.save, which needs torchcodec from
+# torchaudio 2.9 on; stay below 2.9 so separation works without it.
+demucs
+torch<2.9
+torchaudio<2.9
+basic-pitch
+librosa
+soundfile
+pretty_midi
+mido
+litemapy
+numpy
+matplotlib
+Pillow
+# Vocal melody pitch tracking (CREPE, PyTorch port; weights ship in the package)
+torchcrepe
+# Beat This! beat tracker (CPJKU). Not on PyPI as a working package; installed
+# from GitHub. Optional: tempo.py falls back to librosa if it is missing.
+tqdm
+einops
+soxr
+rotary-embedding-torch
+beat_this @ https://github.com/CPJKU/beat_this/archive/main.zip

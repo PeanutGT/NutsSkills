@@ -5,7 +5,7 @@
     "url": "https://github.com/PeanutGT"
   },
   "metadata": {
-    "description": "PeanutGT's Claude skills: exam-prep PDFs, local BGM generation, and a software-engineering workflow suite.",
+    "description": "PeanutGT's Claude skills: exam-prep PDFs, local BGM generation, Minecraft note block schematics from songs, and a software-engineering workflow suite.",
     "version": "1.0.0"
   },
   "plugins": [
@@ -18,6 +18,11 @@
       "name": "music-studio",
       "description": "Generate instrumental music and BGM locally with ACE-Step 1.5 on an NVIDIA GPU: game loops, video scores, study/work background and personal tracks, with customisable defaults, styles, lexicon and a local dashboard.",
       "source": "./skills/music-studio"
+    },
+    {
+      "name": "mc-noteblock-schematic",
+      "description": "Turn a song (YouTube link, audio file or MIDI) into a playable Minecraft note block .litematic schematic with a preview image and preview WAV. Looks for a MIDI version first; melody, chords, bass and complete drums on stacked decks in lockstep.",
+      "source": "./skills/mc-noteblock-schematic"
     },
     {
       "name": "nuts-engineering",

@@ -1,0 +1,13 @@
+{
+  "should_trigger": [
+    "把這首歌做成 Minecraft 音符盒 https://www.youtube.com/watch?v=...",
+    "Turn this MIDI into a litematic note block build",
+    "Can you make a note block schematic of this mp3 for my survival world?",
+    "我想在 Minecraft 用音符盒播這首歌，幫我做 schematic"
+  ],
+  "should_not_trigger": [
+    "幫我做一首 60 秒可以循環的像素風遊戲 BGM",
+    "Convert this mp3 to wav",
+    "How do I build a redstone clock in Minecraft?"
+  ]
+}
