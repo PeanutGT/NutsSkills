@@ -14,12 +14,14 @@
 ```
 clarify → spec → plan → tdd ⇄ debug → verify → code-review → ship
      repo-map / design / simplify / fresh-eyes 任何時候都可用
+多階段的大專案：先 roadmap，再每個里程碑各走一次 spec → plan
 ```
 
 | Skill | 用途 | 什麼時候觸發 |
 |---|---|---|
 | [nutshell](SKILL.md) | 路由＋四條行為底線 | 任何工程任務開始時 |
 | [repo-map](../repo-map/) | 檔案／符號／依賴地圖（約原始碼的 1/20–1/30），`--find` 列出使用某函式的行 | 陌生或大型 repo、「誰呼叫了 X」 |
+| [roadmap](../roadmap/) | 先定目標、技術與里程碑；未知分「問使用者」與「要實測」；跨 session 交接 | 新的多階段專案、要分給多個 thread／session 做 |
 | [clarify](../clarify/) | 一次問一題，釐清到沒有歧義 | 需求模糊、新功能想法 |
 | [spec](../spec/) | Given/When/Then 驗收條件 | 需求確定後 |
 | [plan](../plan/) | 可獨立驗證的垂直切片 | 多步驟、多檔案的工作 |

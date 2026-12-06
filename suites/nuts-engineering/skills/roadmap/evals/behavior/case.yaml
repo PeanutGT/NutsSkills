@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: roadmap-behavior
+expected_outcome: |
+  asks decidable questions instead of defaulting them, marks unknowable external facts as VERIFY FIRST with a decision rule, writes milestones without file layout or code, and lists USER actions.

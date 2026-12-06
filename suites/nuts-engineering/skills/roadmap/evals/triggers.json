@@ -1,0 +1,12 @@
+{
+  "skill": "roadmap",
+  "should_trigger": [
+    "I want to build an app that tracks prices on three shops and pings me on Discord, help me plan it",
+    "Break this project into milestones before we start coding",
+    "We'll split this rewrite across several threads, set up the overall plan first"
+  ],
+  "should_not_trigger": [
+    "Add a dark-mode toggle to the settings page",
+    "What is a milestone in project management?"
+  ]
+}

@@ -20,7 +20,7 @@ PeanutGT（曹萬生）的 Claude Skills 合集，公開於 https://github.com/P
 
 ## Repo 結構與慣例
 
-- `skills/<name>/`（單獨的 skill）或 `suites/<套組>/skills/<name>/`（套組的 skill，例如 nuts-engineering 的 14 個）：資料夾名＝SKILL.md 的 `name`。frontmatter 只能用 `name`、`description`、`license`、`allowed-tools`、`metadata`、`compatibility`（Claude.ai 上傳限制）；`description` ≤ 1024 字且不可有 `<` `>`
+- `skills/<name>/`（單獨的 skill）或 `suites/<套組>/skills/<name>/`（套組的 skill，例如 nuts-engineering 的 15 個）：資料夾名＝SKILL.md 的 `name`。frontmatter 只能用 `name`、`description`、`license`、`allowed-tools`、`metadata`、`compatibility`（Claude.ai 上傳限制）；`description` ≤ 1024 字且不可有 `<` `>`
 - 版本號在 `metadata.version`（語意化版本），每次改版同時在該 skill 的 `CHANGELOG.md` 最上方加條目
 - 新 skill 要加進 `README.md`、`README.en.md` 的表格與 `.claude-plugin/marketplace.json`（套組的 skill 放進套組 `skills/` 即可）
 - 套組目錄就是 plugin 來源：要有 `.claude-plugin/plugin.json`，marketplace 條目只寫 `"source": "./suites/<套組>"`，不要 `strict`／`skills`；不能有 symlink（claude.ai 市集同步會失敗）
