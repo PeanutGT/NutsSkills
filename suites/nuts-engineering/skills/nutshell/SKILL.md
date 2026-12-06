@@ -3,7 +3,7 @@ name: nutshell
 description: "Use at the start of every software engineering task (building, fixing, reviewing, planning, refactoring, shipping), together with any more specific skill that applies. Holds the always-on baseline rules and picks which engineering skill to load next."
 license: Apache-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -24,6 +24,7 @@ metadata:
 | Situation | Skill |
 |---|---|
 | Need to find where things live in an unfamiliar or large repo | `repo-map` |
+| New multi-phase project, or work split across sessions/threads/agents | `roadmap` |
 | Request is vague, new feature idea, "I want to build X" | `clarify` |
 | Requirements are clear, need acceptance criteria | `spec` |
 | Work has more than ~3 steps or touches several files | `plan` |
@@ -41,6 +42,7 @@ metadata:
 
 ```
 clarify → spec → plan → tdd ⇄ debug → verify → code-review → ship
+(multi-phase project: roadmap first, then spec → plan per milestone)
        repo-map / design / simplify / fresh-eyes can be called at any point
 ```
 

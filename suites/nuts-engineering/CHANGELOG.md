@@ -2,6 +2,11 @@
 
 nuts-engineering 套組的版本紀錄。各 skill 自己的版本見 `skills/<name>/CHANGELOG.md`（本目錄底下）。
 
+## 1.2.0 — 未發布
+
+- **新增 `roadmap`**：多里程碑專案或要分給多個 session／thread／agent 的工作，先定目標、技術選擇與里程碑，再逐一進 spec／plan。未知分成「問使用者就能決定」與「要實測才知道」（標 `VERIFY FIRST:` 並寫決定規則，不編暫定值），`USER:` 標出只有使用者能做的步驟，session 間用自足的 brief 交接。參考 Ethan-OwO/Project-planning-skill（MIT）的做法，以自己的話改寫。
+- **nutshell 1.2.0**：路由表與流程加入 `roadmap`。
+
 ## 1.1.1 — 2026-11-15
 
 - **修正 claude.ai／Claude 桌面版「新增市集」同步失敗**（#29）：套組改成自己的 plugin 目錄 `suites/nuts-engineering/`，加上 `.claude-plugin/plugin.json`，14 個 skill 搬到 `suites/nuts-engineering/skills/`。marketplace 條目改為 `"source": "./suites/nuts-engineering"`，不再用 `strict: false` 加 `skills` 清單。
