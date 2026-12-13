@@ -28,7 +28,7 @@
 
 ## 三、待辦（依優先順序）
 
-0. **極簡寫法＋程式碼關係圖**：計畫見 `plans/lean-coding-and-code-graph.md`（2026-12-13 核准，四題皆 A；分 P1–P4 實作）。P1（nutshell 1.3.0 寫前檢查）已做，新增行為案例 `skills/nutshell/evals/lean-date-picker/`、`lean-csv-parse/`，**有／無 skill 對照還沒跑**；description 未改，不需重跑觸發測試
+0. **極簡寫法＋程式碼關係圖**：計畫見 `plans/lean-coding-and-code-graph.md`（2026-12-13 核准，四題皆 A；分 P1–P4 實作）。P1（nutshell 1.3.0 寫前檢查）已做，新增行為案例 `skills/nutshell/evals/lean-date-picker/`、`lean-csv-parse/`，**有／無 skill 對照還沒跑**；description 未改，不需重跑觸發測試。P2（code-review 1.2.0 過度設計檢查、simplify 1.1.0 稽核＋技術債清單）已做，新增 `skills/code-review/evals/review-over-engineering/`（5 個可省的地方＋2 個誘答），**有／無 skill 對照還沒跑**；觸發測試 Sonnet 75/77（simplify 7/7）
 0. 合併 #29 的 PR 後：claude.ai／桌面版重新同步市集，確認 nuts-engineering 出現、15 個 skill 都在；Claude Code `/plugin marketplace update nutsskills` 後重裝確認；再決定是否發 1.1.1
 1. 跑 `review-cross-file`：Sonnet、Opus 各跑有／無 skill，結果寫進 RESULTS.md
 2. 重跑觸發測試：1.1.0 改寫了 nutshell 與 code-review 的 description，改寫後沒有重跑（上次 nutshell 0/3）

@@ -97,3 +97,7 @@ mattpocock/skills（316k 星，前一天剛更新）、obra/superpowers（313k�
 - 觸發測試是模擬判斷，不是真實 Claude Code 的 skill 載入流程。
 - 更難的 code-review 案例已加入（2026-11-07）：`suites/nuts-engineering/skills/code-review/evals/review-cross-file/`，4 個錯誤都要讀 diff 沒改到的檔案才看得到（金額單位不一致、巢狀 transaction、回傳值語意改變而呼叫端沒改、繞過價格快取），另有 1 個看起來像 SQL injection 但其實安全的誘答。每個錯誤都已實際重現，**有／無 skill 對照還沒跑**。
 - 還需要沒有明顯關鍵字的 repo-map 結構題。
+
+## 2026-12-13：simplify description 改版後的觸發測試
+
+simplify 1.1.0 的 description 加上「全 repo 過度設計稽核、SHORTCUT 技術債清單」，triggers.json 多 2 個應觸發題（共 77 題）。Sonnet 一次（n=1）：**75/77**。simplify 7/7、code-review 5/5；失誤是 nutshell 2 題（判斷者只挑了更具體的 debug／code-review，nutshell description 未改，與第三輪同型）。

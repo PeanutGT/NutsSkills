@@ -51,7 +51,7 @@ A deliberate shortcut with a known limit gets a comment naming the limit and the
 | About to say "done", "fixed", "passing", or open a PR | `verify` |
 | Reviewing a diff, or received review feedback | `code-review` |
 | New module, API, data model, or architectural choice | `design` |
-| Code works but feels too complex, or after a feature lands | `simplify` |
+| Code works but feels too complex, after a feature lands, or an over-engineering / shortcut audit | `simplify` |
 | Committing, opening a PR, finishing a branch | `ship` |
 | Spec, plan, or risky decision about to be handed over or committed | `fresh-eyes` |
 | Creating or editing a skill | `writing-skills` |
