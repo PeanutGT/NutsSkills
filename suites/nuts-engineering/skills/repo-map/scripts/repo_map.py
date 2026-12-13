@@ -9,6 +9,9 @@ Usage:  python repo_map.py [ROOT]                 -> writes ROOT/.nuts/repo-map.
         python repo_map.py [ROOT] --find NAME     -> where NAME is defined and which files use it
         python repo_map.py [ROOT] --impact X      -> files that can break if X (file or symbol) changes
         python repo_map.py [ROOT] --path A B      -> shortest import chain between two files or symbols
+        python repo_map.py [ROOT] --hubs [N]      -> the files most others depend on or reach into
+        python repo_map.py [ROOT] --clusters      -> groups of files that import each other
+        python repo_map.py [ROOT] --mermaid X     -> Mermaid diagram of cluster number X or of file X and its neighbours
 """
 from __future__ import annotations
 
@@ -29,6 +32,7 @@ SKIP_DIRS = {".git", ".hg", ".svn", ".nuts", "node_modules", "__pycache__", ".ve
 JS_EXT = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
 LANG_EXT = {".py", ".go", ".rs", ".java", ".kt", ".cs", ".rb", ".php", ".swift", *JS_EXT}
 MAX_SYMBOLS = 40
+MIN_CLUSTER_FILES = 15  # below this, folders already tell the structure
 
 # (pattern, group holding the symbol name); the symbol text is the matched line up to "{" or "=>".
 JS_PATTERNS = [
@@ -326,6 +330,112 @@ def path(root: Path, source: str, dest: str) -> str:
     return f"no import path between {source} and {dest} (they may be linked dynamically; try grep)."
 
 
+def neighbours(files: dict[str, FileInfo], rel: str) -> set[str]:
+    return files[rel].imports | files[rel].used_by
+
+
+def hubs(root: Path, n: int = 10) -> str:
+    files = scan(Path(root))
+    ranked = sorted((f for f in files.values() if f.imports or f.used_by),
+                    key=lambda f: (-len(f.used_by), -len(f.imports), f.rel))[:n]
+    if not ranked:
+        return "No imports were resolved between files in this repo."
+    return "\n".join([f"Top {len(ranked)} files by links (used by = files that import it):",
+                      *(f"{f.rel}  used by {len(f.used_by)}, imports {len(f.imports)}" for f in ranked)])
+
+
+def find_clusters(files: dict[str, FileInfo]) -> list[list[str]]:
+    """Greedy modularity merging on the undirected import graph (deterministic: ties go to the lower ids)."""
+    nodes = sorted(rel for rel in files if neighbours(files, rel))
+    idx = {rel: i for i, rel in enumerate(nodes)}
+    members = {i: [rel] for i, rel in enumerate(nodes)}
+    w: dict[int, dict[int, int]] = {i: {} for i in members}
+    for rel in nodes:
+        for dep in files[rel].imports:
+            i, j = idx[rel], idx[dep]
+            w[i][j] = w[i].get(j, 0) + 1
+            w[j][i] = w[j].get(i, 0) + 1
+    deg = {i: sum(w[i].values()) for i in w}
+    two_m = sum(deg.values())
+    while two_m:
+        best = None
+        for i in w:
+            for j, c in w[i].items():
+                if i < j:
+                    gain = c / two_m - deg[i] * deg[j] / (two_m * two_m)
+                    if best is None or gain > best[0]:
+                        best = (gain, i, j)
+        if best is None or best[0] <= 0:
+            break
+        _, i, j = best
+        for k, c in w.pop(j).items():
+            del w[k][j]
+            if k != i:
+                w[i][k] = w[i].get(k, 0) + c
+                w[k][i] = w[k].get(i, 0) + c
+        deg[i] += deg.pop(j)
+        members[i] += members.pop(j)
+    return sorted((sorted(g) for g in members.values()), key=lambda g: (-len(g), g[0]))
+
+
+def cluster_name(members: list[str]) -> str:
+    prefix = posixpath.commonpath(members) if len(members) > 1 else posixpath.dirname(members[0])
+    if prefix and prefix not in members:
+        return prefix + "/"
+    tops: dict[str, int] = {}
+    for m in members:
+        top = m.split("/", 1)[0] + "/" if "/" in m else "(root)"
+        tops[top] = tops.get(top, 0) + 1
+    return "mostly " + max(sorted(tops), key=lambda t: tops[t])
+
+
+def clusters(root: Path) -> str:
+    files = scan(Path(root))
+    groups = find_clusters(files)
+    linked = sum(len(g) for g in groups)
+    if linked < MIN_CLUSTER_FILES:
+        return (f"Only {linked} files are linked by imports: too few to cluster. "
+                "Use the folder layout, --hubs, or the map instead.")
+    where = {rel: i for i, g in enumerate(groups, 1) for rel in g}
+    out = [f"{len(groups)} clusters of files that import each other (imports only; dynamic links are not seen):"]
+    for i, g in enumerate(groups, 1):
+        name = cluster_name(g)
+        out.append(f"Cluster {i}: {name} ({len(g)} files)")
+        cut = len(name) if name.endswith("/") and not name.startswith("mostly ") else 0
+        shown = [rel[cut:] for rel in g[:MAX_SYMBOLS]]
+        out.append("  " + ", ".join(shown) + (f" … {len(g) - len(shown)} more" if len(g) > len(shown) else ""))
+        links: dict[int, int] = {}
+        for rel in g:
+            for nb in files[rel].imports:
+                if where[nb] != i:
+                    links[where[nb]] = links.get(where[nb], 0) + 1
+        if links:
+            out.append("  imports from: " + ", ".join(f"cluster {j} ({k})" for j, k in sorted(links.items())))
+    alone = len(files) - linked
+    if alone:
+        out.append(f"not linked by imports: {alone} file{'s' if alone != 1 else ''}")
+    return "\n".join(out)
+
+
+def mermaid(root: Path, target: str) -> str:
+    files = scan(Path(root))
+    if target.isdigit():
+        groups = find_clusters(files)
+        if not 1 <= int(target) <= len(groups):
+            return f"There is no cluster {target}; run --clusters to see the numbers."
+        members = set(groups[int(target) - 1])
+    else:
+        hits = [rel for rel, _ in resolve_target(files, target)]
+        if not hits:
+            return f"'{target}' is not a cluster number, file, or public symbol in this repo."
+        members = set(hits).union(*(neighbours(files, h) for h in hits))
+    ids = {rel: f"n{i}" for i, rel in enumerate(sorted(members))}
+    out = ["graph LR"]
+    out += [f'  {ids[rel]}["{rel}"]' for rel in sorted(members)]
+    out += [f"  {ids[rel]} --> {ids[dep]}" for rel in sorted(members) for dep in sorted(files[rel].imports) if dep in members]
+    return "\n".join(out)
+
+
 def source_chars(root: Path, files: dict[str, FileInfo]) -> int:
     return sum((root / rel).stat().st_size for rel in files)
 
@@ -340,6 +450,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--impact", metavar="X", help="files that import X (file or symbol), directly or through others")
     ap.add_argument("--depth", type=int, default=3, help="hops for --impact (default 3)")
     ap.add_argument("--path", nargs=2, metavar=("A", "B"), help="shortest import chain between A and B")
+    ap.add_argument("--hubs", nargs="?", const=10, type=int, metavar="N", help="top N most-linked files (default 10)")
+    ap.add_argument("--clusters", action="store_true", help="groups of files that import each other")
+    ap.add_argument("--mermaid", metavar="X", help="Mermaid graph of cluster number X, or of file/symbol X and its neighbours")
     a = ap.parse_args(argv)
     root = a.root.resolve()
     if a.find:
@@ -350,6 +463,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.path:
         print(path(root, *a.path))
+        return 0
+    if a.hubs:
+        print(hubs(root, a.hubs))
+        return 0
+    if a.clusters:
+        print(clusters(root))
+        return 0
+    if a.mermaid:
+        print(mermaid(root, a.mermaid))
         return 0
     files = scan(root)
     text = build_map(root, files)

@@ -240,6 +240,57 @@ class GraphTest(Base):
         self.assertIn("imports shop/models.py", r.stdout)
 
 
+def two_groups():
+    """Two tightly linked groups of 8 files (a*, b*), joined by one import a1 -> b1, plus a lone file."""
+    files = {"lonely.py": "X = 1\n"}
+    for g in "ab":
+        for i in range(8):
+            deps = {f"{g}0", f"{g}{(i + 1) % 8}", f"{g}{(i + 2) % 8}"} - {f"{g}{i}"}
+            files[f"{g}/{g}{i}.py"] = "".join(f"import {d}\n" for d in sorted(deps))
+    files["a/a1.py"] += "from b import b1\n"
+    return files
+
+
+class ClusterTest(Base):
+    files = two_groups()
+
+    def test_hubs_ranks_by_links(self):
+        out = repo_map.hubs(self.root, 3)
+        first = out.splitlines()[1]
+        self.assertTrue(first.startswith("a/a0.py") or first.startswith("b/b0.py"), out)
+        self.assertEqual(len(out.splitlines()), 4)
+
+    def test_clusters_split_the_two_groups(self):
+        out = repo_map.clusters(self.root)
+        blocks = [l for l in out.splitlines() if l.startswith("Cluster ")]
+        self.assertEqual(len(blocks), 2, out)
+        self.assertIn("a/ (8 files)", out)
+        self.assertIn("b/ (8 files)", out)
+        self.assertIn("not linked by imports: 1 file", out)
+
+    def test_clusters_are_stable(self):
+        self.assertEqual(repo_map.clusters(self.root), repo_map.clusters(self.root))
+
+    def test_mermaid_of_a_cluster(self):
+        out = repo_map.mermaid(self.root, "1")
+        self.assertTrue(out.startswith("graph LR"))
+        self.assertIn("-->", out)
+        self.assertNotIn("lonely", out)
+
+    def test_mermaid_of_a_file_shows_its_neighbours(self):
+        out = repo_map.mermaid(self.root, "a/a1.py")
+        self.assertIn('"a/a1.py"', out)
+        self.assertIn('"b/b1.py"', out)
+
+
+class SmallRepoClusterTest(GraphTest):
+    def test_small_repo_is_not_clustered(self):
+        self.assertIn("too few", repo_map.clusters(self.root))
+
+    def test_hubs_on_small_repo(self):
+        self.assertIn("shop/cart.py", repo_map.hubs(self.root))
+
+
 class CliTest(Base):
     files = {"a.py": "def f():\n    pass\n"}
 

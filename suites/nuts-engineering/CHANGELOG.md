@@ -12,7 +12,7 @@ nuts-engineering 套組的版本紀錄。各 skill 自己的版本見 `skills/<n
 - **nutshell 1.3.0**：寫程式前的極簡檢查順序、絕不能省清單、`SHORTCUT:` 捷徑註記、寬鬆／標準／嚴格三段強度。
 - **code-review 1.2.0**：審查時檢查 diff 能不能更小（過度設計清單）。
 - **simplify 1.1.0**：全 repo 過度設計稽核、`SHORTCUT:` 技術債清單。
-- **repo-map 1.2.0**：`--impact`（改動會波及哪些檔案）、`--path`（兩點之間的 import 路徑）。
+- **repo-map 1.3.0**：`--impact`（改動會波及哪些檔案）、`--path`（兩點之間的 import 路徑）、`--hubs`（核心檔案）、`--clusters`（分群）、`--mermaid`（圖）。
 
 ## 1.1.1 — 2026-11-15
 
