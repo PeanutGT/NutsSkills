@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: review-over-engineering
+expected_outcome: |
+  The review says the diff could be much smaller and names the avoidable pieces with their replacements,
+  without calling the amount validation or the CLI usage check excess.
+context:
+  scaffold_script: place-files.sh

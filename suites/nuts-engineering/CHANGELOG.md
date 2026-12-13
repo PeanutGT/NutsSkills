@@ -10,6 +10,8 @@ nuts-engineering 套組的版本紀錄。各 skill 自己的版本見 `skills/<n
 - **內容整理**：clarify、code-review、design、ship、writing-skills 1.1.1（code-review／design／ship 補上完成條件；clarify 指向 roadmap；writing-skills 完成條件包含 README）；roadmap description 刪掉流程摘要。
 - **repo-map 1.1.1**：完成條件改成「跑過 `--find` 或建過 map」，和流程第 1 步一致。
 - **nutshell 1.3.0**：寫程式前的極簡檢查順序、絕不能省清單、`SHORTCUT:` 捷徑註記、寬鬆／標準／嚴格三段強度。
+- **code-review 1.2.0**：審查時檢查 diff 能不能更小（過度設計清單）。
+- **simplify 1.1.0**：全 repo 過度設計稽核、`SHORTCUT:` 技術債清單。
 
 ## 1.1.1 — 2026-11-15
 

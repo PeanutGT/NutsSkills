@@ -3,7 +3,7 @@ name: code-review
 description: "Use when reviewing a diff, branch, or PR, when asked whether it is safe to merge, and when acting on review comments (the reviewer says X, address the feedback). Covers giving reviews on two separate axes (spec and standards) and verifying feedback before applying it."
 license: Apache-2.0
 metadata:
-  version: "1.1.1"
+  version: "1.2.0"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -40,6 +40,15 @@ A change can follow every rule and build the wrong thing, or build the right thi
   - [ ] Edge cases: empty, null, huge, repeated, concurrent
   - [ ] Data: N+1 queries, transactions, reversible migrations
   - [ ] Tests cover the new behavior and would fail if it broke
+- Then ask whether the diff could be smaller. Each finding names what to delete or replace and roughly how many lines it saves:
+  - Hand-written code that the standard library, the platform, or an existing dependency already provides
+  - A new dependency added for a few lines of work
+  - An interface, base class, or factory with one implementation and no test that needs the seam
+  - Options, flags, or parameters that no caller sets
+  - Pass-through wrappers and one-use helpers
+  - A new `SHORTCUT:` comment that does not name its limit and the way out
+
+  Never report validation at trust boundaries, error handling that prevents data loss, security checks, or accessibility as excess.
 - Then design smells, always labelled as judgement calls and overridden by repo rules: unclear name, duplicated logic, feature envy, data clumps, primitive obsession, speculative generality, shotgun surgery, middle man.
 
 ### 4. Check every finding before reporting it
