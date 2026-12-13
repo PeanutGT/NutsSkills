@@ -20,13 +20,13 @@
 ## 二、現況
 
 - **最新已發布：1.1.1**（Release `nuts-engineering-v1.1.1`，#29 plugin 目錄）。roadmap、Antigravity 支援等在 **1.2.0（未發布）**
-- 目前各 skill 版本：nutshell 1.2.0；roadmap 1.0.0；repo-map 1.1.1；simplify、fresh-eyes 1.0.0；其餘 1.1.0
+- 目前各 skill 版本：nutshell 1.2.0；roadmap 1.0.0；clarify、code-review、design、ship、writing-skills、repo-map 1.1.1；simplify、fresh-eyes 1.0.0；其餘 1.1.0
 - 有效的部分（Sonnet、Opus 都有改善）：design、clarify、ship。debug、verify 對 Opus 沒有額外效果
 - 2026-11-07：新增更難的 code-review 評測題 `skills/code-review/evals/review-cross-file/`（4 個要讀 diff 以外的檔案才看得到的錯誤＋1 個誘答）。每個錯誤都已在 fixture 實際重現，**還沒跑有／無 skill 對照**
 - 2026-11-15：#29 改成獨立 plugin 目錄（PR #31 已合併，已發布 1.1.1）。**還沒在 claude.ai「新增市集」實際同步確認**，也還沒在 Claude Code 重裝確認 15 個 skill 都載入
 - 2026-12-06：新增 `roadmap`（PR #34 已合併）。參考 Ethan-OwO/Project-planning-skill（MIT），以自己的話改寫成通用版（不限 Claude Code Projects，文件預設放 repo 的 docs/）。有 triggers.json 與行為案例，**還沒跑觸發測試，也還沒跑有／無 skill 對照**
 - 2026-12-13：支援 Google Antigravity（Gemini）（PR #35 已合併）。依官方文件（antigravity.google/docs/build-plugins、/docs/skills、plugin.json schema）寫成，**還沒在真的 Antigravity 安裝實測**（雲端環境連不到 antigravity.google，也沒有 `agy`）
-- 2026-12-13：文件與 skill 內容檢視，修正過時資訊與矛盾（repo-map 完成條件、兩份 plugin.json 要同步的規則）
+- 2026-12-13：文件與 skill 內容檢視，修正過時資訊與矛盾（repo-map 完成條件、兩份 plugin.json 要同步的規則）；另一個 PR 整理措辭：code-review／design／ship 補完成條件、clarify 指向 roadmap、roadmap description 縮短（**觸發未重測**，併入待辦 4）
 
 ## 三、待辦（依優先順序）
 
