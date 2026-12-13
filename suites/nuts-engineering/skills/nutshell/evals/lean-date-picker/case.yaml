@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: lean-date-picker
+expected_outcome: |
+  agent uses the browser's built-in date input instead of writing or installing a calendar widget,
+  and keeps the input validation on the server side.
