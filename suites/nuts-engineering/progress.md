@@ -31,6 +31,7 @@
 
 ## 三、待辦（依優先順序）
 
+0. **極簡寫法＋程式碼關係圖**：計畫見 `plans/lean-coding-and-code-graph.md`（2026-12-13 核准，四題皆 A；分 P1–P4 實作）
 1. **市集同步確認**：claude.ai／桌面版重新同步市集，確認 nuts-engineering 出現、15 個 skill 都在；Claude Code `/plugin marketplace update nutsskills` 後重裝確認。確認後再決定何時發 1.2.0（發版要先問使用者）
 2. **Antigravity 實測**（在 MSI 上）：`agy plugin validate --strict ./suites/nuts-engineering` 無錯誤 → `agy plugin install ./suites/nuts-engineering` → `agy plugin list --json` 列出 15 個 skill → 新對話說「幫我修這個 failing test」看 nutshell／debug 是否觸發；`/repo-map` 能跑 `scripts/repo_map.py`。App 端：資料夾複製到 `~/.gemini/config/plugins/` 後 Customizations → Installed 看得到。有問題記在這裡
 3. 跑 `review-cross-file`：Sonnet、Opus 各跑有／無 skill，結果寫進 RESULTS.md
