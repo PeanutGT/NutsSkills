@@ -24,16 +24,16 @@
 - 有效的部分（Sonnet、Opus 都有改善）：design、clarify、ship。debug、verify 對 Opus 沒有額外效果
 - 2026-11-07：新增更難的 code-review 評測題 `skills/code-review/evals/review-cross-file/`（4 個要讀 diff 以外的檔案才看得到的錯誤＋1 個誘答）。每個錯誤都已在 fixture 實際重現，**還沒跑有／無 skill 對照**
 - 2026-11-15：#29 改成獨立 plugin 目錄（PR #31 已合併，已發布 1.1.1）。**還沒在 claude.ai「新增市集」實際同步確認**，也還沒在 Claude Code 重裝確認 15 個 skill 都載入
-- 2026-12-06：新增 `roadmap`（PR #34 已合併）。參考 Ethan-OwO/Project-planning-skill（MIT），以自己的話改寫成通用版（不限 Claude Code Projects，文件預設放 repo 的 docs/）。有 triggers.json 與行為案例，**還沒跑觸發測試，也還沒跑有／無 skill 對照**
+- 2026-12-06：新增 `roadmap`（PR #34 已合併）。參考 Ethan-OwO/Project-planning-skill（MIT），以自己的話改寫成通用版（不限 Claude Code Projects，文件預設放 repo 的 docs/）。有 triggers.json 與行為案例，觸發測試已跑（5/5），**還沒跑有／無 skill 對照**
 - 2026-12-13：支援 Google Antigravity（Gemini）（PR #35 已合併）。依官方文件（antigravity.google/docs/build-plugins、/docs/skills、plugin.json schema）寫成，**還沒在真的 Antigravity 安裝實測**（雲端環境連不到 antigravity.google，也沒有 `agy`）
-- 2026-12-13：文件與 skill 內容檢視，修正過時資訊與矛盾（repo-map 完成條件、兩份 plugin.json 要同步的規則）；另一個 PR 整理措辭：code-review／design／ship 補完成條件、clarify 指向 roadmap、roadmap description 縮短（**觸發未重測**，併入待辦 4）
+- 2026-12-13：文件與 skill 內容檢視，修正過時資訊與矛盾（repo-map 完成條件、兩份 plugin.json 要同步的規則）；另一個 PR 整理措辭：code-review／design／ship 補完成條件、clarify 指向 roadmap、roadmap description 縮短
+- 2026-12-13：15 個 skill 觸發測試重跑：Sonnet 74/75、Opus 75/75。nutshell 從 0/3 修到 3/3，roadmap 與 clarify 分界正常（見 RESULTS.md 第四輪）
 
 ## 三、待辦（依優先順序）
 
 1. **市集同步確認**：claude.ai／桌面版重新同步市集，確認 nuts-engineering 出現、15 個 skill 都在；Claude Code `/plugin marketplace update nutsskills` 後重裝確認。確認後再決定何時發 1.2.0（發版要先問使用者）
 2. **Antigravity 實測**（在 MSI 上）：`agy plugin validate --strict ./suites/nuts-engineering` 無錯誤 → `agy plugin install ./suites/nuts-engineering` → `agy plugin list --json` 列出 15 個 skill → 新對話說「幫我修這個 failing test」看 nutshell／debug 是否觸發；`/repo-map` 能跑 `scripts/repo_map.py`。App 端：資料夾複製到 `~/.gemini/config/plugins/` 後 Customizations → Installed 看得到。有問題記在這裡
 3. 跑 `review-cross-file`：Sonnet、Opus 各跑有／無 skill，結果寫進 RESULTS.md
-4. 重跑觸發測試（15 個 skill 一起）：1.1.0 改寫了 nutshell 與 code-review 的 description，改寫後沒有重跑（上次 nutshell 0/3）；roadmap 與 clarify 的分界也一起測
-5. 重跑改版後 debug、verify、code-review 的行為 eval（1.1.0 改版後沒重跑）
-6. 跑 `roadmap` 價格追蹤行為案例的有／無 skill 對照
-7. repo-map：沒有明顯關鍵字的結構題（例如「改這個欄位會影響哪些地方」），測 `--find` 是否比 grep 省
+4. 重跑改版後 debug、verify、code-review 的行為 eval（1.1.0 改版後沒重跑）
+5. 跑 `roadmap` 價格追蹤行為案例的有／無 skill 對照
+6. repo-map：沒有明顯關鍵字的結構題（例如「改這個欄位會影響哪些地方」），測 `--find` 是否比 grep 省
