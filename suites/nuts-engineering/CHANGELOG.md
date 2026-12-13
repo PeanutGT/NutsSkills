@@ -2,7 +2,7 @@
 
 nuts-engineering 套組的版本紀錄。各 skill 自己的版本見 `skills/<name>/CHANGELOG.md`（本目錄底下）。
 
-## 1.2.0 — 未發布
+## 1.2.0 — 2026-12-13
 
 - **新增 `roadmap`**：多里程碑專案或要分給多個 session／thread／agent 的工作，先定目標、技術選擇與里程碑，再逐一進 spec／plan。未知分成「問使用者就能決定」與「要實測才知道」（標 `VERIFY FIRST:` 並寫決定規則，不編暫定值），`USER:` 標出只有使用者能做的步驟，session 間用自足的 brief 交接。參考 Ethan-OwO/Project-planning-skill（MIT）的做法，以自己的話改寫。
 - **nutshell 1.2.0**：路由表與流程加入 `roadmap`。
