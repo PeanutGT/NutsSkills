@@ -19,7 +19,7 @@
 
 ## 二、現況
 
-- **最新已發布：1.1.1**（Release `nuts-engineering-v1.1.1`，#29 plugin 目錄）。roadmap、Antigravity 支援等在 **1.2.0（未發布）**
+- **最新已發布：1.2.0**（Release `nuts-engineering-v1.2.0`，2026-12-13，15 個 skill zip；roadmap、Antigravity 支援、極簡寫法、repo-map 關係圖）
 - 目前各 skill 版本：nutshell 1.3.0；code-review 1.2.0；simplify 1.1.0；roadmap 1.0.0；clarify、design、ship、writing-skills 1.1.1；repo-map 1.3.0；fresh-eyes 1.0.0；其餘 1.1.0
 - 有效的部分（Sonnet、Opus 都有改善）：design、clarify、ship。debug、verify 對 Opus 沒有額外效果
 - 2026-11-07：新增更難的 code-review 評測題 `skills/code-review/evals/review-cross-file/`（4 個要讀 diff 以外的檔案才看得到的錯誤＋1 個誘答）。每個錯誤都已在 fixture 實際重現，**還沒跑有／無 skill 對照**
@@ -32,7 +32,7 @@
 ## 三、待辦（依優先順序）
 
 0. **極簡寫法＋程式碼關係圖**：計畫見 `plans/lean-coding-and-code-graph.md`（2026-12-13 核准，四題皆 A；分 P1–P4 實作）。P1（nutshell 1.3.0 寫前檢查）已做，新增行為案例 `skills/nutshell/evals/lean-date-picker/`、`lean-csv-parse/`，**有／無 skill 對照還沒跑**；description 未改，不需重跑觸發測試。P2（code-review 1.2.0 過度設計檢查、simplify 1.1.0 稽核＋技術債清單）已做，新增 `skills/code-review/evals/review-over-engineering/`（5 個可省的地方＋2 個誘答），**有／無 skill 對照還沒跑**；觸發測試 Sonnet 77/77。P3（repo-map 1.2.0 `--impact`、`--path`）已做，單元測試 26 個通過，觸發測試 76/78（repo-map 6/6，nutshell 2 題判斷者變異）；**待辦 6 的結構題（`--impact` 與 grep 比工具呼叫數）還沒跑**。P4（repo-map 1.3.0 `--hubs`、`--clusters`、`--mermaid`）已做，單元測試 43 個通過；在本 repo 與 pallets/flask 試跑，分群大致合理，但 flask 的 `src/flask/__init__.py` 被 52 個檔案 import，把大部分測試拉成同一群（SKILL.md 已註明先看 `--hubs`）
-1. **市集同步確認**：claude.ai／桌面版重新同步市集，確認 nuts-engineering 出現、15 個 skill 都在；Claude Code `/plugin marketplace update nutsskills` 後重裝確認。確認後再決定何時發 1.2.0（發版要先問使用者）
+1. **市集同步確認**：claude.ai／桌面版重新同步市集，確認 nuts-engineering 出現、15 個 skill 都在；Claude Code `/plugin marketplace update nutsskills` 後重裝確認。（1.2.0 已發布）
 2. **Antigravity 實測**（在 MSI 上）：`agy plugin validate --strict ./suites/nuts-engineering` 無錯誤 → `agy plugin install ./suites/nuts-engineering` → `agy plugin list --json` 列出 15 個 skill → 新對話說「幫我修這個 failing test」看 nutshell／debug 是否觸發；`/repo-map` 能跑 `scripts/repo_map.py`。App 端：資料夾複製到 `~/.gemini/config/plugins/` 後 Customizations → Installed 看得到。有問題記在這裡
 3. 跑 `review-cross-file`：Sonnet、Opus 各跑有／無 skill，結果寫進 RESULTS.md
 4. 重跑改版後 debug、verify、code-review 的行為 eval（1.1.0 改版後沒重跑）
