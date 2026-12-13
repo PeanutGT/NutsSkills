@@ -3,7 +3,7 @@ name: nutshell
 description: "Use at the start of every software engineering task (building, fixing, reviewing, planning, refactoring, shipping), together with any more specific skill that applies. Holds the always-on baseline rules and picks which engineering skill to load next."
 license: Apache-2.0
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -15,9 +15,27 @@ metadata:
 
 ## Baseline (always on)
 1. **Think before coding.** If the request is ambiguous, ask. State assumptions before acting on them.
-2. **Simplest thing that works.** Build only what was asked. No speculative features, options, or abstractions.
+2. **Simplest thing that works.** Build only what was asked. No speculative features, options, or abstractions. Check the ladder below before writing new code.
 3. **Surgical changes.** Touch only what the task needs. Match the surrounding style. Mention unrelated problems instead of fixing them silently.
 4. **Goal-driven.** Define what "done" looks like before starting, and never claim done without evidence (`verify`).
+
+## Before writing new code
+Stop at the first step that covers the need:
+1. **Needed now?** If it is speculative, skip it and say so in one line.
+2. **Standard library** of the language.
+3. **Built-in platform feature**: an HTML input type, CSS, a database constraint, a framework feature.
+4. **A dependency the project already has.** Do not add a new one for what a few lines can do.
+5. **A line or two** in existing code.
+6. Only then write new code: the smallest version that does the job.
+
+**Never cut:** input validation at trust boundaries, error handling where a failure loses or corrupts data, security checks, accessibility.
+
+A deliberate shortcut with a known limit gets a comment naming the limit and the way out: `# SHORTCUT: UTC only; switch to zoneinfo when users span time zones`.
+
+**Strength** (the user switches it with one sentence; default is standard):
+- *Relaxed* ("just build what I asked"): build it as asked, and name the simpler option in one line.
+- *Standard*: follow the ladder.
+- *Strict* ("as little code as possible"): ship the smallest version first, list what you left out, and ask whether the rest is needed.
 
 ## Which skill when
 

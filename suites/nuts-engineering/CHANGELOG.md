@@ -9,6 +9,7 @@ nuts-engineering 套組的版本紀錄。各 skill 自己的版本見 `skills/<n
 - **支援 Google Antigravity（Gemini）**：套組加上 `.antigravity-plugin/plugin.json`，可用 `agy plugin install ./NutsSkills/suites/nuts-engineering` 安裝，或把 skill 資料夾複製到 `~/.gemini/config/skills/`／`<專案>/.agents/skills/`。skill 內容沒有改；Claude Code、Codex 的安裝方式不變。`validate_skills.py` 會檢查這份 manifest 的名稱與欄位。
 - **內容整理**：clarify、code-review、design、ship、writing-skills 1.1.1（code-review／design／ship 補上完成條件；clarify 指向 roadmap；writing-skills 完成條件包含 README）；roadmap description 刪掉流程摘要。
 - **repo-map 1.1.1**：完成條件改成「跑過 `--find` 或建過 map」，和流程第 1 步一致。
+- **nutshell 1.3.0**：寫程式前的極簡檢查順序、絕不能省清單、`SHORTCUT:` 捷徑註記、寬鬆／標準／嚴格三段強度。
 
 ## 1.1.1 — 2026-11-15
 
