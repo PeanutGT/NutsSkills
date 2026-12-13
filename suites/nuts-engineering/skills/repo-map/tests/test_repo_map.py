@@ -175,6 +175,71 @@ class GoTest(Base):
         self.assertIn("func (s *Server) Start(port int) error", go)
 
 
+class GraphTest(Base):
+    # models <- cart <- checkout <- api ;  cart <- report ; util is unused ; tests/test_cart.py imports cart only
+    files = {
+        "shop/__init__.py": "",
+        "shop/models.py": "class Item:\n    pass\n\nclass Coupon:\n    pass\n",
+        "shop/cart.py": "from shop.models import Item, Coupon\n\ndef total(items):\n    return [Item()]\n",
+        "shop/checkout.py": "from shop.cart import total\n\ndef pay():\n    return total([])\n",
+        "shop/api.py": "from shop.checkout import pay\n\ndef handle():\n    return pay()\n",
+        "shop/report.py": "from shop import cart\n\ndef daily():\n    return cart.total([])\n",
+        "shop/coupons.py": "from shop.models import Coupon\n\ndef apply(c: Coupon):\n    return c\n",
+        "shop/util.py": "def helper():\n    return 1\n",
+    }
+
+    def test_impact_of_a_file_lists_dependents_by_distance(self):
+        out = repo_map.impact(self.root, "shop/models.py")
+        self.assertIn("1 hop: shop/cart.py, shop/coupons.py", out)
+        self.assertIn("2 hops: shop/checkout.py", out)
+        self.assertIn("3 hops: shop/api.py", out)
+
+    def test_impact_of_a_symbol_starts_from_files_that_mention_it(self):
+        out = repo_map.impact(self.root, "Item")
+        self.assertIn("shop/models.py:1", out)
+        self.assertIn("1 hop: shop/cart.py", out)
+        self.assertNotIn("shop/coupons.py", out)
+
+    def test_impact_stops_at_depth_and_says_how_many_are_left(self):
+        out = repo_map.impact(self.root, "shop/models.py", depth=1)
+        self.assertNotIn("shop/checkout.py", out)
+        self.assertIn("more beyond 1 hop", out)
+
+    def test_impact_of_an_unused_file_says_nothing_depends_on_it(self):
+        self.assertIn("nothing in this repo imports", repo_map.impact(self.root, "shop/util.py"))
+
+    def test_impact_of_unknown_target(self):
+        self.assertIn("not a file or public symbol", repo_map.impact(self.root, "Nope"))
+
+    def test_path_shows_each_import_step_with_direction(self):
+        out = repo_map.path(self.root, "shop/api.py", "shop/models.py")
+        self.assertEqual(out.splitlines()[1:], [
+            "shop/api.py",
+            "  imports shop/checkout.py",
+            "  imports shop/cart.py",
+            "  imports shop/models.py",
+        ])
+
+    def test_path_goes_against_import_direction_too(self):
+        out = repo_map.path(self.root, "shop/report.py", "shop/coupons.py")
+        self.assertIn("imported by shop/coupons.py", out)
+
+    def test_path_accepts_symbols(self):
+        self.assertIn("shop/checkout.py", repo_map.path(self.root, "handle", "total"))
+
+    def test_no_path(self):
+        self.assertIn("no import path", repo_map.path(self.root, "shop/util.py", "shop/models.py"))
+
+    def test_cli_impact_and_path(self):
+        run = lambda *a: subprocess.run([sys.executable, str(SCRIPTS / "repo_map.py"), str(self.root), *a],
+                                        capture_output=True, text=True)
+        r = run("--impact", "shop/cart.py", "--depth", "1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("1 hop: shop/checkout.py, shop/report.py", r.stdout)
+        r = run("--path", "shop/api.py", "shop/models.py")
+        self.assertIn("imports shop/models.py", r.stdout)
+
+
 class CliTest(Base):
     files = {"a.py": "def f():\n    pass\n"}
 

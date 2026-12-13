@@ -114,3 +114,7 @@ mattpocock/skills（316k 星，前一天剛更新）、obra/superpowers（313k�
 ## 2026-12-13：simplify description 改版後的觸發測試
 
 simplify 1.1.0 的 description 加上「全 repo 過度設計稽核、SHORTCUT 技術債清單」，triggers.json 多 2 個應觸發題（15 個 skill 共 77 題）。Sonnet 一次（n=1）：**77/77**，simplify 7/7、code-review 5/5、nutshell 5/5。
+
+## 2026-12-13：repo-map 1.2.0 description 改版後的觸發測試
+
+repo-map description 加上「改動可能影響哪些檔案」，triggers.json 多 1 題（共 78 題）。Sonnet 一次（n=1）：**76/78**，repo-map 6/6。失誤是 nutshell 2 題（判斷者只挑了更具體的 debug／code-review；nutshell description 未改，與第三輪同型，上一次同日重跑則是 5/5，屬判斷者的變異）。

@@ -41,7 +41,7 @@ A deliberate shortcut with a known limit gets a comment naming the limit and the
 
 | Situation | Skill |
 |---|---|
-| Need to find where things live in an unfamiliar or large repo | `repo-map` |
+| Need to find where things live in an unfamiliar or large repo, or what a change could break | `repo-map` |
 | New multi-phase project, or work split across sessions/threads/agents | `roadmap` |
 | Request is vague, new feature idea, "I want to build X" | `clarify` |
 | Requirements are clear, need acceptance criteria | `spec` |

@@ -7,6 +7,8 @@ the whole tree. Stdlib only; Python is parsed with ast, other languages with lin
 Usage:  python repo_map.py [ROOT]                 -> writes ROOT/.nuts/repo-map.md
         python repo_map.py [ROOT] --stdout        -> prints the map
         python repo_map.py [ROOT] --find NAME     -> where NAME is defined and which files use it
+        python repo_map.py [ROOT] --impact X      -> files that can break if X (file or symbol) changes
+        python repo_map.py [ROOT] --path A B      -> shortest import chain between two files or symbols
 """
 from __future__ import annotations
 
@@ -18,6 +20,7 @@ import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
+from collections import deque
 from pathlib import Path
 
 SKIP_DIRS = {".git", ".hg", ".svn", ".nuts", "node_modules", "__pycache__", ".venv", "venv", "env",
@@ -250,6 +253,79 @@ def find(root: Path, name: str) -> str:
     return "\n".join(out)
 
 
+# ---------- graph queries ----------
+
+def mentions(root: Path, rel: str, name: str) -> list[int]:
+    word = re.compile(rf"\b{re.escape(name)}\b")
+    text = (root / rel).read_text(encoding="utf-8", errors="replace")
+    return [i for i, line in enumerate(text.splitlines(), 1) if word.search(line)]
+
+
+def resolve_target(files: dict[str, FileInfo], target: str) -> list[tuple[str, Symbol | None]]:
+    """A file path, or every file that defines a public symbol with this name."""
+    rel = target.replace("\\", "/").removeprefix("./")
+    if rel in files:
+        return [(rel, None)]
+    return [(info.rel, s) for info in files.values() for s in info.symbols if s.name == target]
+
+
+def impact(root: Path, target: str, depth: int = 3) -> str:
+    root = Path(root)
+    files = scan(root)
+    starts = resolve_target(files, target)
+    if not starts:
+        return f"'{target}' is not a file or public symbol in this repo (try grep for private or dynamic names)."
+    seen = {rel for rel, _ in starts}
+    # a symbol only reaches importers that mention it; a file reaches every importer
+    frontier = sorted({u for rel, sym in starts for u in files[rel].used_by
+                       if sym is None or mentions(root, u, sym.name)} - seen)
+    heads = [f"{rel}:{sym.line}  {sym.text.strip()}" for rel, sym in starts if sym]
+    out = [f"Impact of {target}" + (": " + "; ".join(heads) if heads else "")]
+    hop, total = 1, 0
+    while frontier and hop <= depth:
+        out.append(f"{hop} hop{'s' if hop > 1 else ''}: " + ", ".join(frontier))
+        total += len(frontier)
+        seen.update(frontier)
+        frontier = sorted({u for rel in frontier for u in files[rel].used_by} - seen)
+        hop += 1
+    if total == 0:
+        return out[0] + "\nnothing in this repo imports it (it may still be loaded dynamically, by config, or from outside)."
+    if frontier:
+        rest = set(frontier)
+        while frontier:
+            frontier = sorted({u for rel in frontier for u in files[rel].used_by} - seen - rest)
+            rest.update(frontier)
+        out.append(f"… {len(rest)} more beyond {depth} hop{'s' if depth > 1 else ''} (raise --depth)")
+    out.append(f"{total} file(s) within {min(depth, hop - 1)} hop(s). Imports only: dynamic calls and config are not seen.")
+    return "\n".join(out)
+
+
+def path(root: Path, source: str, dest: str) -> str:
+    files = scan(Path(root))
+    a = [rel for rel, _ in resolve_target(files, source)]
+    b = {rel for rel, _ in resolve_target(files, dest)}
+    for name, hit in ((source, a), (dest, b)):
+        if not hit:
+            return f"'{name}' is not a file or public symbol in this repo."
+    prev: dict[str, tuple[str, str] | None] = {rel: None for rel in a}
+    queue = deque(a)
+    while queue:
+        cur = queue.popleft()
+        if cur in b:
+            steps = []
+            while prev[cur]:
+                parent, how = prev[cur]
+                steps.append(f"  {how} {cur}")
+                cur = parent
+            return "\n".join([f"Import path {source} -> {dest} ({len(steps)} step(s)):", cur, *reversed(steps)])
+        for nxt, how in [*((n, "imports") for n in sorted(files[cur].imports)),
+                         *((n, "imported by") for n in sorted(files[cur].used_by))]:
+            if nxt not in prev:
+                prev[nxt] = (cur, how)
+                queue.append(nxt)
+    return f"no import path between {source} and {dest} (they may be linked dynamically; try grep)."
+
+
 def source_chars(root: Path, files: dict[str, FileInfo]) -> int:
     return sum((root / rel).stat().st_size for rel in files)
 
@@ -261,10 +337,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, help="default: ROOT/.nuts/repo-map.md")
     ap.add_argument("--stdout", action="store_true", help="print the map instead of writing a file")
     ap.add_argument("--find", metavar="NAME", help="show where NAME is defined and which files use it")
+    ap.add_argument("--impact", metavar="X", help="files that import X (file or symbol), directly or through others")
+    ap.add_argument("--depth", type=int, default=3, help="hops for --impact (default 3)")
+    ap.add_argument("--path", nargs=2, metavar=("A", "B"), help="shortest import chain between A and B")
     a = ap.parse_args(argv)
     root = a.root.resolve()
     if a.find:
         print(find(root, a.find))
+        return 0
+    if a.impact:
+        print(impact(root, a.impact, a.depth))
+        return 0
+    if a.path:
+        print(path(root, *a.path))
         return 0
     files = scan(root)
     text = build_map(root, files)
