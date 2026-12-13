@@ -3,7 +3,8 @@
   "should_trigger": [
     "I just cloned this repo, where is the payment logic?",
     "Which files call parse_config?",
-    "Give me an overview of how this codebase is organized"
+    "Give me an overview of how this codebase is organized",
+    "If I rename a field on the Order model, which files could break?"
   ],
   "should_not_trigger": [
     "Fix the typo on line 3 of README.md",

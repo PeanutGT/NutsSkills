@@ -1,10 +1,10 @@
 ---
 name: repo-map
-description: "Use when starting work in an unfamiliar or large repository, before broad grep/glob/read exploration, or when you need to know where a function, class, or module is defined and which files use it. Builds a compact map of files, public symbols, and imports so you open only the files that matter."
+description: "Use when starting work in an unfamiliar or large repository, before broad grep/glob/read exploration, or when you need to know where a function, class, or module is defined, which files use it, or which files a change could break. Builds a compact map of files, public symbols, and imports so you open only the files that matter."
 license: Apache-2.0
 compatibility: Needs Python 3.9+ to run scripts/repo_map.py (stdlib only). Uses git ls-files when the folder is a git repo.
 metadata:
-  version: "1.1.1"
+  version: "1.2.0"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -19,6 +19,7 @@ The map lists every source file with its public symbols, signatures, imports, an
 ## When to use
 - First task in an unfamiliar repo: "how is this project organized?", "where would X live?"
 - "What calls Y?", "where is Z defined?" when you know a symbol name
+- "If I change X, what could break?" and "how does A reach B?" (`--impact`, `--path`)
 - Before a change that may touch several files (pairs with `plan`)
 
 Skip it for a one-file change when you already know the file, and when a single grep on a distinctive word (an error message, a config key) answers the question.
@@ -34,9 +35,15 @@ Skip it for a one-file change when you already know the file, and when a single 
    python SKILL_DIR/scripts/repo_map.py .
    ```
    It writes `.nuts/repo-map.md`. Do not read it whole on a large repo: grep it for a folder or keyword (`grep -n "^## src/billing" .nuts/repo-map.md`) and read only those sections. Rebuild after large changes.
-3. **Open only the candidate files**, and only the relevant line ranges when files are long.
-4. Fall back to grep for things the map cannot show: private names, string literals, config keys, dynamic dispatch.
-5. Do not re-verify what `--find` already showed with a second repo-wide grep.
+3. **Structure questions: `--impact` and `--path`**. Both take a file path or a public symbol name:
+   ```bash
+   python SKILL_DIR/scripts/repo_map.py . --impact shop/models.py      # who imports it, by distance (default 3 hops; --depth N)
+   python SKILL_DIR/scripts/repo_map.py . --path api/handlers.py Item  # shortest import chain, with direction per step
+   ```
+   For a symbol, `--impact` starts only from importers that mention the name. Both follow imports only: dynamic calls, config, and string lookups are invisible, so say so when you report the result.
+4. **Open only the candidate files**, and only the relevant line ranges when files are long.
+5. Fall back to grep for things the map cannot show: private names, string literals, config keys, dynamic dispatch.
+6. Do not re-verify what `--find`, `--impact`, or `--path` already showed with a second repo-wide grep.
 
 ## What the map contains
 ```
@@ -56,7 +63,7 @@ used by: tests/test_cart.py
 - The map is a guide, not truth: confirm by opening the file before you edit or cite a line.
 
 ## Done when
-- [ ] `--find` was run, or the map was built or refreshed this session
+- [ ] `--find`, `--impact`, or `--path` was run, or the map was built or refreshed this session
 - [ ] Files were opened because `--find` or the map pointed to them, not by blind search
 
 Related: `plan`, `debug`, `nutshell`.
