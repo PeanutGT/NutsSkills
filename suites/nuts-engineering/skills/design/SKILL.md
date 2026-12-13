@@ -3,7 +3,7 @@ name: design
 description: "Use when adding a new module, service, API, or data model, choosing between architectural approaches, or when code is hard to test or change. Covers module boundaries, interfaces, domain naming, and recording decisions."
 license: Apache-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -53,5 +53,10 @@ Status: proposed | accepted | superseded by NNNN
 |---|---|
 | "We might need this flexibility later" | Add it later, when you know its shape. |
 | "Let's use the pattern from <famous system>" | Your forces are not theirs. Name the problem it solves here. |
+
+## Done when
+- [ ] The existing pattern was checked first; any new approach names the problem it solves
+- [ ] Public interface written before the implementation
+- [ ] Significant or hard-to-undo decisions recorded as an ADR
 
 Related: `tdd`, `simplify`, `spec`, `fresh-eyes`.

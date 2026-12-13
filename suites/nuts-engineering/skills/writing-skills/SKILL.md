@@ -3,7 +3,7 @@ name: writing-skills
 description: "Use when creating a new skill, editing an existing skill, or when a skill fails to trigger or is not followed. Covers the SKILL.md template, writing descriptions that trigger, and testing skills with evals."
 license: Apache-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -80,4 +80,4 @@ Process:
 - [ ] Frontmatter valid; `name` matches folder; CHANGELOG has the version
 - [ ] Evals exist with trigger, no-trigger, and behavior cases
 - [ ] Baseline vs. with-skill difference observed — or explicitly reported to the user as pending
-- [ ] Added to the table in `nutshell`
+- [ ] Suite skill: added to the routing table in `nutshell` and to its README

@@ -1,6 +1,6 @@
 ---
 name: roadmap
-description: "Use when the user starts a new multi-phase project or a feature too big for one spec (I want to build an app that..., plan this project, break this into milestones), or when work will be split across several sessions, threads, or agents. Decides what to build and with what before any spec, plan, or code; produces a milestone roadmap and self-contained hand-offs."
+description: "Use when the user starts a new multi-phase project or a feature too big for one spec (I want to build an app that..., plan this project, break this into milestones), or when work will be split across several sessions, threads, or agents. Settles goals, stack, and milestones before any spec, plan, or code."
 license: Apache-2.0
 metadata:
   version: "1.0.0"

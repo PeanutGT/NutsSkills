@@ -3,7 +3,7 @@ name: code-review
 description: "Use when reviewing a diff, branch, or PR, when asked whether it is safe to merge, and when acting on review comments (the reviewer says X, address the feedback). Covers giving reviews on two separate axes (spec and standards) and verifying feedback before applying it."
 license: Apache-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -81,5 +81,9 @@ Labels: `blocker` / `should-fix` / `nit`. End with one line per axis: count and 
 | "Looks good to me" without reading the tests | Rubber stamp. Read them. |
 | "I'm fairly sure this is a bug" | Then a three-line script proves it. Run it. |
 | "The reviewer is senior, just do it" | Seniority is not evidence. Check the claim. |
+
+## Done when
+- [ ] Giving: both axes reported separately (or the spec axis marked skipped, with the reason); every finding checked against the code
+- [ ] Receiving: each item fixed with tests run, or answered with a technical reason
 
 Related: `verify`, `simplify`, `ship`, `fresh-eyes`.

@@ -91,13 +91,26 @@ mattpocock/skills（316k 星，前一天剛更新）、obra/superpowers（313k�
 - **fresh-eyes 冒煙（Sonnet，有 skill）：通過。** reviewer 只拿到 spec、程式碼與問題，沒有對話脈絡；找出埋好的兩個缺口（HTTP 讀哪個 cart、HTTP 遇到缺 cart 怎麼辦）與另外三個；回饋有分類、spec 有更新、使用者問題一次問完。沒有跑 baseline 對照。
 - 改版後的 debug、verify、code-review 等**沒有重跑行為 eval**（為了節省 token）；第二輪的結論仍以舊版為準。
 
+## 第四輪（2026-12-13）：15 個 skill 觸發測試重跑
+
+方法同前：把 15 個 skill 的 description 交給沒有對話脈絡的 subagent，判斷 74 個打亂順序的 prompt 各該載入哪些 skill（可多選），和各 skill 的 `evals/triggers.json`（共 75 項）對答案。兩次使用不同的打亂順序，各跑一次（n=1）。
+
+| 判斷模型 | 結果 | 失誤 |
+|---|---|---|
+| Sonnet | **74/75** | tdd 1 次：「Fix the off-by-one in pagination」判成 debug＋nutshell（和第三輪相同，可接受） |
+| Opus | **75/75** | 無 |
+
+- **nutshell 3/3（兩個模型都是）**：第三輪 0/3，1.1.0 改寫 description 後已修好；每個工程 prompt 都和具體 skill 一起被選到。
+- **code-review 5/5**：第三輪「reviewer 說有 N+1，幫我修」被判成 debug 的問題沒有再出現。
+- **roadmap 5/5，與 clarify 分界正常**：roadmap 的 3 個 prompt 都選到 roadmap；clarify 的 prompt 都沒有選到 roadmap。Sonnet 在「help me plan it」那題同時選了 clarify，屬於合理的重疊（roadmap 本身也用 clarify 式的提問）。
+
 ## 限制與待辦
 
 - 每組只跑一次（n=1）。
-- 觸發測試是模擬判斷，不是真實 Claude Code 的 skill 載入流程。
+- 觸發測試是模擬判斷，不是真實 Claude Code 的 skill 載入流程。2026-12-13 已用 15 個 skill 重跑（第四輪）。
 - 更難的 code-review 案例已加入（2026-11-07）：`suites/nuts-engineering/skills/code-review/evals/review-cross-file/`，4 個錯誤都要讀 diff 沒改到的檔案才看得到（金額單位不一致、巢狀 transaction、回傳值語意改變而呼叫端沒改、繞過價格快取），另有 1 個看起來像 SQL injection 但其實安全的誘答。每個錯誤都已實際重現，**有／無 skill 對照還沒跑**。
 - 還需要沒有明顯關鍵字的 repo-map 結構題。
 
 ## 2026-12-13：simplify description 改版後的觸發測試
 
-simplify 1.1.0 的 description 加上「全 repo 過度設計稽核、SHORTCUT 技術債清單」，triggers.json 多 2 個應觸發題（共 77 題）。Sonnet 一次（n=1）：**75/77**。simplify 7/7、code-review 5/5；失誤是 nutshell 2 題（判斷者只挑了更具體的 debug／code-review，nutshell description 未改，與第三輪同型）。
+simplify 1.1.0 的 description 加上「全 repo 過度設計稽核、SHORTCUT 技術債清單」，triggers.json 多 2 個應觸發題（15 個 skill 共 77 題）。Sonnet 一次（n=1）：**77/77**，simplify 7/7、code-review 5/5、nutshell 5/5。

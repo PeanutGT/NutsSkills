@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/header-zh-dark.svg">
-    <img src="docs/images/readme/header-zh-light.svg" alt="NutsSkills，PeanutGT 的 Claude Skills 合集" width="880">
+    <img src="docs/images/readme/header-zh-light.svg" alt="NutsSkills，PeanutGT 的 Skills 工具合集" width="880">
   </picture>
 </h1>
 
@@ -32,7 +32,7 @@
 
 ### Claude.ai／Claude 桌面版
 
-適用 exam-prep 與 nuts-engineering。music-studio 要用你電腦上的顯卡、mc-noteblock-schematic 要在你電腦上安裝 Python 套件，請用下面的 Claude Code 安裝。nuts-engineering 的 Release 附有每個 skill 各自的 zip，要逐一上傳（建議先上傳 `nutshell`）；用 Claude Code 或 Codex 則一次裝好全部。
+適用 exam-prep 與 nuts-engineering。music-studio 要用你電腦上的顯卡、mc-noteblock-schematic 要在你電腦上安裝 Python 套件，請用下面的 Claude Code 安裝。nuts-engineering 的 Release 附有每個 skill 各自的 zip，要逐一上傳（建議先上傳 `nutshell`）；用 Claude Code、Codex 或 Antigravity 則一次裝好全部。
 
 1. 到 [Releases](https://github.com/PeanutGT/NutsSkills/releases) 下載要用的 skill 的 zip（檔名是 `<skill 名稱>-<版本>.zip`，例如 `exam-prep-<版本>.zip`），**不用解壓縮**
 2. 確認已開啟程式碼執行：**Settings → Capabilities →「Code execution and file creation」**（Team／Enterprise 需由管理員在組織設定開啟）
@@ -92,6 +92,27 @@ cp -r NutsSkills/skills/exam-prep ~/.codex/skills/           # 所有專案可�
 
 Codex 預設的沙箱不能連網，也不能寫入專案資料夾以外的地方，exam-prep 第一次渲染時沒辦法自動安裝套件。請先在一般終端機執行一次 `python ~/.codex/skills/exam-prep/scripts/setup.py`；用 plugin 安裝的話，在 Codex 裡說「幫我安裝 exam-prep 的執行環境」，再核准它在沙箱外執行。之後輸入 `$exam-prep` 或直接描述需求即可使用。
 
+### Google Antigravity（Gemini）
+
+目前支援 nuts-engineering。Antigravity 的 `agy plugin install <GitHub 網址>` 只會讀 repo 根目錄，這個 repo 有多個 plugin，所以請先 clone 再從本機路徑安裝：
+
+```bash
+git clone https://github.com/PeanutGT/NutsSkills.git
+agy plugin install ./NutsSkills/suites/nuts-engineering
+agy plugin list            # 確認 nuts-engineering 已啟用
+```
+
+更新：`git -C NutsSkills pull` 後再執行一次 `agy plugin install`。用 Antigravity App（沒有用 CLI）的話，把 `NutsSkills/suites/nuts-engineering` 整個資料夾複製到 `~/.gemini/config/plugins/`（只給單一專案：`<專案>/.agents/plugins/`），再到 Customizations → Installed 確認已啟用。
+
+或只複製 skill 資料夾（不會自動更新）：
+
+```bash
+cp -r NutsSkills/suites/nuts-engineering/skills/* ~/.gemini/config/skills/    # 所有專案可用（Windows：%USERPROFILE%\.gemini\config\skills\）
+# 或 cp -r NutsSkills/suites/nuts-engineering/skills/* <專案>/.agents/skills/  # 只給單一專案
+```
+
+用 `/nutshell` 或直接描述工作即可觸發。所有 skill 的名稱與描述共用 Antigravity 的自訂內容額度，用不到的 skill 可以在 Customizations 停用。
+
 ## 使用
 
 安裝後不需要特別呼叫，直接描述你要做的事，例如：
@@ -135,7 +156,7 @@ NutsSkills/
 │   ├── README.md / README.en.md
 │   ├── scripts/ references/ assets/
 │   └── evals/                   # 測試案例（不會打包進 zip）
-├── suites/<套組名稱>/            # 套組自成一個 plugin：.claude-plugin/plugin.json、CHANGELOG.md、skills/<skill-name>/
+├── suites/<套組名稱>/            # 套組自成一個 plugin：.claude-plugin/plugin.json（Antigravity 用 .antigravity-plugin/plugin.json）、CHANGELOG.md、skills/<skill-name>/
 ├── .claude-plugin/marketplace.json   # plugin marketplace（Claude Code、Codex 都讀這份）
 ├── tools/                       # 驗證與打包腳本
 └── .github/                     # CI、Issue 範本
