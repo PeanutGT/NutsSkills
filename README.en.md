@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/header-en-dark.svg">
-    <img src="docs/images/readme/header-en-light.svg" alt="NutsSkills, Claude Skills by PeanutGT" width="880">
+    <img src="docs/images/readme/header-en-light.svg" alt="NutsSkills, a Skills toolkit by PeanutGT" width="880">
   </picture>
 </h1>
 
@@ -32,7 +32,7 @@
 
 ### Claude.ai / Claude Desktop
 
-For exam-prep and nuts-engineering. music-studio needs the GPU in your own computer and mc-noteblock-schematic installs Python packages on it, so install them with Claude Code below. A nuts-engineering release carries one zip per skill; upload each one (start with `nutshell`), or install the whole suite at once with Claude Code or Codex.
+For exam-prep and nuts-engineering. music-studio needs the GPU in your own computer and mc-noteblock-schematic installs Python packages on it, so install them with Claude Code below. A nuts-engineering release carries one zip per skill; upload each one (start with `nutshell`), or install the whole suite at once with Claude Code, Codex or Antigravity.
 
 1. Download the skill's zip (named `<skill-name>-<version>.zip`, e.g. `exam-prep-<version>.zip`) from [Releases](https://github.com/PeanutGT/NutsSkills/releases). **Don't unzip it.**
 2. Make sure code execution is on: **Settings → Capabilities → "Code execution and file creation"** (on Team / Enterprise an owner enables it in organization settings).
@@ -91,6 +91,27 @@ cp -r NutsSkills/skills/exam-prep ~/.codex/skills/           # all projects (Win
 ```
 
 Codex's default sandbox has no network and can't write outside the project folder, so exam-prep can't install its packages on first render. Run `python ~/.codex/skills/exam-prep/scripts/setup.py` once in a normal terminal; if you installed it as a plugin, ask Codex to "set up the exam-prep environment" and approve running it outside the sandbox. Then type `$exam-prep` or just describe what you need.
+
+### Google Antigravity (Gemini)
+
+nuts-engineering is supported. `agy plugin install <GitHub URL>` only reads the repo root and this repo holds several plugins, so clone it and install from the local path:
+
+```bash
+git clone https://github.com/PeanutGT/NutsSkills.git
+agy plugin install ./NutsSkills/suites/nuts-engineering
+agy plugin list            # check that nuts-engineering is enabled
+```
+
+To update, run `git -C NutsSkills pull` and `agy plugin install` again. In the Antigravity App (without the CLI), copy the whole `NutsSkills/suites/nuts-engineering` folder into `~/.gemini/config/plugins/` (one project only: `<project>/.agents/plugins/`) and check it is enabled under Customizations → Installed.
+
+Or copy just the skill folders (no auto-update):
+
+```bash
+cp -r NutsSkills/suites/nuts-engineering/skills/* ~/.gemini/config/skills/    # all projects (Windows: %USERPROFILE%\.gemini\config\skills\)
+# or cp -r NutsSkills/suites/nuts-engineering/skills/* <project>/.agents/skills/  # one project only
+```
+
+Type `/nutshell` or just describe the task. Skill names and descriptions share Antigravity's customization budget; disable skills you don't use under Customizations.
 
 ## Usage
 

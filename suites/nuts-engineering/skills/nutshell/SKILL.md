@@ -70,7 +70,7 @@ Small tasks skip early steps: a one-line fix goes straight to `tdd` → `verify`
 - The user's explicit instructions override any skill.
 - Announce which skill you are using in one short line, then follow it.
 - If a skill has a checklist, track each item; do not skip silently.
-- If two skills apply, process skills (`clarify`, `debug`) come before implementation skills (`tdd`, `design`).
+- If two skills apply, process skills (`roadmap`, `clarify`, `debug`) come before implementation skills (`tdd`, `design`).
 
 ## Red flags — you are about to skip a skill
 | Thought | Reality |

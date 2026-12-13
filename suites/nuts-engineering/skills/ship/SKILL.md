@@ -3,7 +3,7 @@ name: ship
 description: "Use when committing changes, writing a commit message, opening a pull request, or finishing a development branch. Covers branch naming, commit hygiene, PR descriptions, and the pre-merge checklist."
 license: Apache-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -64,5 +64,10 @@ After merge: delete the branch, close related tickets, and note follow-ups.
 ## Rules
 - Ask before pushing, force-pushing, or merging unless the user already said to.
 - Never skip hooks (`--no-verify`) to make a commit pass. Fix the cause.
+
+## Done when
+- [ ] Work is on its own branch, not the default branch
+- [ ] Each commit has a `<type>:` subject and a body that says why
+- [ ] Pre-merge checklist ticked, with `verify` output seen
 
 Related: `verify`, `code-review`.
