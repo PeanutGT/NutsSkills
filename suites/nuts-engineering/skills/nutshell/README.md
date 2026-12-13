@@ -30,7 +30,7 @@ clarify → spec → plan → tdd ⇄ debug → verify → code-review → ship
 | [tdd](../tdd/) | 先看到測試失敗才寫程式 | 實作功能或修 bug 前 |
 | [debug](../debug/) | 重現 → 隔離 → 假設 → 根因 → 修 | bug、測試失敗、錯誤訊息 |
 | [verify](../verify/) | 沒有證據不准說完成 | 要說「好了」「修好了」之前 |
-| [code-review](../code-review/) | 給 review（兩輪）＋收 review（先查證） | review diff/PR、收到回饋 |
+| [code-review](../code-review/) | 給 review（spec、規範兩軸分開）＋收 review（先查證） | review diff/PR、收到回饋 |
 | [design](../design/) | deep modules、依賴方向、YAGNI、ADR | 新模組、API、架構選擇 |
 | [simplify](../simplify/) | 不改行為地刪減與重構 | 功能完成後、程式太複雜 |
 | [ship](../ship/) | 分支、commit 訊息、PR、合併前檢查 | commit、開 PR、收尾 |
