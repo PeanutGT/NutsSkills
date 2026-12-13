@@ -1,6 +1,6 @@
 # 計畫：極簡寫法（lean coding）與程式碼關係圖（code graph）
 
-開發用文件，不打包進 Release zip。狀態：**已核准（2026-12-13，第四節四題皆選 A）**，依第五節分階段實作。
+開發用文件，不打包進 Release zip。狀態：**已核准（2026-12-13，第四節四題皆選 A）**。P1–P4 已實作（PR #41–#44），各階段未實測項目見 progress.md。
 
 ## 一、目標
 
@@ -71,7 +71,7 @@
 - `--impact X`：X 可為檔案或符號（符號先用 `--find` 找到定義檔）；沿 `used_by` 做 BFS，依距離分層輸出，預設最多 3 層。
 - `--path A B`：無向 BFS 最短路徑，輸出每一步的 import 方向。
 - `--hubs`：依（被 import 數＋import 數）排序取前 N，附被誰用。
-- `--clusters`：標籤傳播（label propagation），固定 seed 讓輸出穩定；每群列出檔案與群間邊數。不引入 networkx。
+- `--clusters`：原訂標籤傳播，實作時發現平手規則會讓整張圖併成一群，改用貪婪模組度合併（平手取較小 id，輸出穩定）；每群列出檔案與群間 import 數。不引入 networkx。
 
 ## 六、風險
 - 底線加長會讓 nutshell 變重：P1 限制新增 ≤ 15 行，並重跑觸發測試。

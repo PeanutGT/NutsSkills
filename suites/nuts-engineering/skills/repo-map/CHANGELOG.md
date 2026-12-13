@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 — 2026-12-13
+
+- 新增 `--hubs [N]`（被最多檔案 import 的核心檔案）、`--clusters`（以 import 關係做貪婪模組度分群，輸出穩定；連在一起的檔案少於 15 個時不分群）、`--mermaid X`（某一群或某個檔案與其鄰居的 Mermaid 圖）。description 未改。
+
 ## 1.2.0 — 2026-12-13
 
 - 新增 `--impact X`（改 X 可能波及哪些檔案，依距離分層，預設 3 層，`--depth` 可調；X 是符號時只從真正提到它的 importer 開始）與 `--path A B`（兩個檔案或符號之間最短的 import 路徑，每一步標方向）。只看 import，動態呼叫與設定檔看不到。description 加上「改動可能影響哪些檔案」。

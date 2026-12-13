@@ -4,7 +4,7 @@ description: "Use when starting work in an unfamiliar or large repository, befor
 license: Apache-2.0
 compatibility: Needs Python 3.9+ to run scripts/repo_map.py (stdlib only). Uses git ls-files when the folder is a git repo.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -20,6 +20,7 @@ The map lists every source file with its public symbols, signatures, imports, an
 - First task in an unfamiliar repo: "how is this project organized?", "where would X live?"
 - "What calls Y?", "where is Z defined?" when you know a symbol name
 - "If I change X, what could break?" and "how does A reach B?" (`--impact`, `--path`)
+- "What are the core files?", "what are the main parts of this codebase?" (`--hubs`, `--clusters`, `--mermaid`)
 - Before a change that may touch several files (pairs with `plan`)
 
 Skip it for a one-file change when you already know the file, and when a single grep on a distinctive word (an error message, a config key) answers the question.
@@ -41,9 +42,16 @@ Skip it for a one-file change when you already know the file, and when a single 
    python SKILL_DIR/scripts/repo_map.py . --path api/handlers.py Item  # shortest import chain, with direction per step
    ```
    For a symbol, `--impact` starts only from importers that mention the name. Both follow imports only: dynamic calls, config, and string lookups are invisible, so say so when you report the result.
+   Whole-repo shape:
+   ```bash
+   python SKILL_DIR/scripts/repo_map.py . --hubs 10     # files most others import: read these first, change them carefully
+   python SKILL_DIR/scripts/repo_map.py . --clusters    # groups of files that import each other, and links between groups
+   python SKILL_DIR/scripts/repo_map.py . --mermaid 2   # Mermaid diagram of cluster 2, or of one file and its neighbours
+   ```
+   Clusters are skipped below 15 linked files (the folders already tell the story). A file that nearly everything imports (often a package `__init__`) pulls its users into one cluster; check `--hubs` before reading too much into that cluster.
 4. **Open only the candidate files**, and only the relevant line ranges when files are long.
 5. Fall back to grep for things the map cannot show: private names, string literals, config keys, dynamic dispatch.
-6. Do not re-verify what `--find`, `--impact`, or `--path` already showed with a second repo-wide grep.
+6. Do not re-verify what the script already showed with a second repo-wide grep.
 
 ## What the map contains
 ```
@@ -63,7 +71,7 @@ used by: tests/test_cart.py
 - The map is a guide, not truth: confirm by opening the file before you edit or cite a line.
 
 ## Done when
-- [ ] `--find`, `--impact`, or `--path` was run, or the map was built or refreshed this session
+- [ ] A query (`--find`, `--impact`, `--path`, `--hubs`, `--clusters`) was run, or the map was built or refreshed this session
 - [ ] Files were opened because `--find` or the map pointed to them, not by blind search
 
 Related: `plan`, `debug`, `nutshell`.
