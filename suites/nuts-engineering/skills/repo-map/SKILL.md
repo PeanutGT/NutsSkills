@@ -4,7 +4,7 @@ description: "Use when starting work in an unfamiliar or large repository, befor
 license: Apache-2.0
 compatibility: Needs Python 3.9+ to run scripts/repo_map.py (stdlib only). Uses git ls-files when the folder is a git repo.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -56,7 +56,7 @@ used by: tests/test_cart.py
 - The map is a guide, not truth: confirm by opening the file before you edit or cite a line.
 
 ## Done when
-- [ ] The map was built or refreshed this session
-- [ ] Files were opened because the map pointed to them, not by blind search
+- [ ] `--find` was run, or the map was built or refreshed this session
+- [ ] Files were opened because `--find` or the map pointed to them, not by blind search
 
 Related: `plan`, `debug`, `nutshell`.
