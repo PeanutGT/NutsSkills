@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/header-zh-dark.svg">
-    <img src="docs/images/readme/header-zh-light.svg" alt="NutsSkills，PeanutGT 的 Claude Skills 合集" width="880">
+    <img src="docs/images/readme/header-zh-light.svg" alt="NutsSkills，PeanutGT 的 Skills 工具合集" width="880">
   </picture>
 </h1>
 
