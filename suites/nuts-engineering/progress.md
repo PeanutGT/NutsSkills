@@ -11,6 +11,7 @@
 - 參考外部頂尖 skill（mattpocock/skills、obra/superpowers、addyosmani/agent-skills、google/elephant-goldfish-model）時**以自己的話改寫**，不複製原文
 - 每個 skill 都要有 `evals/triggers.json`（3 應觸發／2 不應觸發）與 `evals/behavior/`；宣稱「有幫助」前要跑過沒有 skill 的 baseline
 - 評測結果集中寫在 `suites/nuts-engineering/skills/nutshell/evals/RESULTS.md`，每輪標日期、受測模型與 n
+- Antigravity（Gemini）：同一個套組目錄另放 `.antigravity-plugin/plugin.json`（優先於根目錄 plugin.json，可與 `.claude-plugin/` 並存）；Antigravity 讀 `skills/<名稱>/SKILL.md`，SKILL.md 不必為它改寫。`agy plugin install <GitHub 網址>` 只讀 repo 根目錄，多 plugin 的 repo 要 clone 後用本機路徑安裝
 - 目錄：套組本身就是 plugin 目錄（`.claude-plugin/plugin.json`＋`skills/<名稱>/`），marketplace 用 `"source": "./suites/nuts-engineering"`。claude.ai 市集同步需要 plugin 有自己的 manifest，不能用 `source: "./"`＋`strict: false`＋`skills` 清單（#29）
 - 發版：各 skill 的 `metadata.version`／CHANGELOG 照常維護，套組版本寫在 `suites/nuts-engineering/CHANGELOG.md`，推 `nuts-engineering-v<版本>` tag 或手動觸發 Release，每個 skill 各一個 zip
 
@@ -26,7 +27,11 @@
 
 - 2026-12-06：新增 `roadmap`（套組 1.2.0，未發布）。參考 Ethan-OwO/Project-planning-skill（MIT），以自己的話改寫成通用版（不限 Claude Code Projects，文件預設放 repo 的 docs/）。有 triggers.json 與行為案例，**還沒跑觸發測試，也還沒跑有／無 skill 對照**
 
+- 2026-12-13：支援 Google Antigravity（Gemini），套組 1.2.0 一起出（未發布）。依官方文件（antigravity.google/docs/build-plugins、/docs/skills、plugin.json schema）寫成，**還沒在真的 Antigravity 安裝實測**（雲端環境連不到 antigravity.google，也沒有 `agy`）
+
 ## 三、待辦（依優先順序）
+
+- **Antigravity 實測**（在 MSI 上）：`agy plugin validate --strict ./suites/nuts-engineering` 無錯誤 → `agy plugin install ./suites/nuts-engineering` → `agy plugin list --json` 列出 15 個 skill → 新對話說「幫我修這個 failing test」看 nutshell／debug 是否觸發；`/repo-map` 能跑 `scripts/repo_map.py`。App 端：資料夾複製到 `~/.gemini/config/plugins/` 後 Customizations → Installed 看得到。有問題記在這裡
 
 0. 合併 #29 的 PR 後：claude.ai／桌面版重新同步市集，確認 nuts-engineering 出現、15 個 skill 都在；Claude Code `/plugin marketplace update nutsskills` 後重裝確認；再決定是否發 1.1.1
 1. 跑 `review-cross-file`：Sonnet、Opus 各跑有／無 skill，結果寫進 RESULTS.md

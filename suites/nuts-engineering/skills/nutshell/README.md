@@ -9,6 +9,8 @@
 /plugin install nuts-engineering@nutsskills
 ```
 
+Google Antigravity（Gemini）：clone 後 `agy plugin install ./NutsSkills/suites/nuts-engineering`，詳見[根目錄 README](../../../../README.md#google-antigravitygemini)。
+
 ## 流程
 
 ```
