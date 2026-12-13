@@ -15,6 +15,7 @@ Checks (errors fail CI):
     and when version is set it matches the source root SKILL.md metadata.version; plugins also need
     a SKILL.md at the source root or under skills/<name>/, no symlinks and no top-level bin/
     (claude.ai marketplace sync rejects these)
+  - an optional .antigravity-plugin/plugin.json (Google Antigravity) has the same name and only schema keys
   - Python scripts compile, JS scripts pass `node --check` (when node is available)
 
 Usage:  python tools/validate_skills.py            # all skills
@@ -39,6 +40,10 @@ from skill_paths import ROOT, rel, skill_dirs  # noqa: E402
 
 MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
 ALLOWED_KEYS = {"name", "description", "license", "allowed-tools", "metadata", "compatibility"}
+# https://antigravity.google/schemas/v1/plugin.json (additionalProperties: false)
+ANTIGRAVITY_KEYS = {"$schema", "name", "displayName", "description", "version", "disabled", "logo",
+                    "suggestedPrompts", "skills", "author", "homepage", "repository", "license", "keywords",
+                    "extensions"}
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 
 
@@ -75,6 +80,24 @@ def covered_by_marketplace(d: Path) -> bool:
     return False
 
 
+def check_antigravity_manifest(pd: Path, name: str, where: str) -> list[str]:
+    """Optional Google Antigravity manifest: same name as the Claude plugin, only keys its schema allows."""
+    manifest = pd / ".antigravity-plugin" / "plugin.json"
+    if not manifest.exists():
+        return []
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        return [f"{where}: .antigravity-plugin/plugin.json is not valid JSON: {e}"]
+    errs = []
+    if data.get("name") != name:
+        errs.append(f"{where}: .antigravity-plugin/plugin.json name '{data.get('name')}' does not match marketplace name")
+    unknown = set(data) - ANTIGRAVITY_KEYS
+    if unknown:
+        errs.append(f"{where}: .antigravity-plugin/plugin.json has keys Antigravity ignores: {sorted(unknown)}")
+    return errs
+
+
 def check_plugins() -> list[str]:
     errs: list[str] = []
     for pl in marketplace_plugins():
@@ -100,6 +123,7 @@ def check_plugins() -> list[str]:
                         errs.append(f"{where}: plugin.json version {data['version']} != SKILL.md metadata.version {version}")
             except json.JSONDecodeError as e:
                 errs.append(f"{where}: plugin.json is not valid JSON: {e}")
+        errs += check_antigravity_manifest(pd, name, where)
         if not (pd / "SKILL.md").exists() and not list(pd.glob("skills/*/SKILL.md")):
             errs.append(f"{where}: no SKILL.md or skills/<name>/SKILL.md under the source directory")
         if "skills" in pl or "strict" in pl:
