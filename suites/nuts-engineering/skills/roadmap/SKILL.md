@@ -3,7 +3,7 @@ name: roadmap
 description: "Use when the user starts a new multi-phase project or a feature too big for one spec (I want to build an app that..., plan this project, break this into milestones), or when work will be split across several sessions, threads, or agents. Settles goals, stack, and milestones before any spec, plan, or code."
 license: Apache-2.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -31,7 +31,7 @@ A fresh session that writes the milestone spec from the roadmap alone is also a 
 
 ## Two kinds of unknowns
 Treat them in opposite ways.
-- **Decidable** — the user can answer it (naming, framework, where data lives, which third-party services, budget). Ask, as multiple choice with your recommendation, until it is decided (`clarify` style: one decision at a time, parents before children). Record the answer in the decision log. Do not pick a "reasonable default" silently.
+- **Decidable** — the user can answer it (naming, framework, where data lives, which third-party services, budget). Ask, as multiple choice with your recommendation, until it is decided (parents before children; independent questions may share one message). Record the answer in the decision log. Do not pick a "reasonable default" silently.
 - **Measurable** — nobody in the conversation can know it without trying (real API responses, rate limits, quota, selector stability, latency). **Never invent a placeholder value.** Mark it in place:
   ```
   VERIFY FIRST: <what to measure> — <how to measure it>
