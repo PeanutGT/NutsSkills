@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import json
 import os
 import posixpath
 import re
@@ -77,6 +78,7 @@ class FileInfo:
     raw_imports: list[str] = field(default_factory=list)
     imports: set[str] = field(default_factory=set)
     used_by: set[str] = field(default_factory=set)
+    unresolved: list[str] = field(default_factory=list)  # imports that may point inside the repo
 
 
 def is_public(name: str) -> bool:
@@ -88,10 +90,11 @@ def is_public(name: str) -> bool:
 def list_files(root: Path) -> list[str]:
     rels: list[str] = []
     if (root / ".git").exists():
-        r = subprocess.run(["git", "-C", str(root), "ls-files", "--cached", "--others", "--exclude-standard"],
+        r = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
                            capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode == 0:
-            rels = r.stdout.splitlines()
+            # -z keeps non-ASCII names unquoted; a tracked file may already be deleted
+            rels = [f for f in r.stdout.split("\0") if f and (root / f).is_file()]
     if not rels:
         for dirpath, dirnames, filenames in os.walk(root):
             dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.endswith(".egg-info"))
@@ -164,7 +167,7 @@ def extract(root: Path, rel: str) -> FileInfo:
         info.symbols, info.raw_imports = python_symbols(text, rel)
     elif ext in JS_EXT:
         info.symbols = pattern_symbols(text, JS_PATTERNS)
-        info.raw_imports = [s for s in JS_IMPORT.findall(text) if s.startswith(".")]
+        info.raw_imports = JS_IMPORT.findall(text)
     else:
         info.symbols = pattern_symbols(text, OTHER_PATTERNS.get(ext, []))
     return info
@@ -193,25 +196,97 @@ def resolve_js(rel: str, spec: str, files: dict[str, FileInfo]) -> str | None:
     return None
 
 
-def link(files: dict[str, FileInfo]) -> None:
+def python_rooted_index(files: dict[str, FileInfo]) -> dict[str, list[str]]:
+    """Module names counted from the folder above the top package, e.g. backend/app/x.py -> app.x."""
+    index: dict[str, list[str]] = {}
+    for rel in files:
+        if not rel.endswith(".py"):
+            continue
+        top = posixpath.dirname(rel)
+        while top and posixpath.join(top, "__init__.py") in files:
+            top = posixpath.dirname(top)
+        if top:
+            mod = rel[len(top) + 1:-3].removesuffix("/__init__").replace("/", ".")
+            index.setdefault(mod, []).append(rel)
+    return index
+
+
+def nearest(rel: str, candidates: list[str]) -> str | None:
+    """The candidate sharing the most folders with the importer; None when that is a tie."""
+    def shared(other: str) -> int:
+        common = posixpath.commonpath([posixpath.dirname(rel), posixpath.dirname(other)])
+        return len(common.split("/")) if common else 0
+
+    ranked = sorted(candidates, key=shared, reverse=True)
+    if not ranked or (len(ranked) > 1 and shared(ranked[0]) == shared(ranked[1])):
+        return None
+    return ranked[0]
+
+
+def ts_aliases(config: Path) -> list[tuple[str, list[str]]]:
+    """compilerOptions.paths of a tsconfig/jsconfig as (pattern, targets relative to its folder)."""
+    text = config.read_text(encoding="utf-8-sig", errors="replace")
+    # strings are matched first so that "@/*" is not taken for the start of a comment
+    text = re.sub(r'("(?:\\.|[^"\\])*")|//[^\n]*|/\*.*?\*/', lambda m: m.group(1) or "", text, flags=re.S)
+    try:
+        options = json.loads(re.sub(r",(\s*[}\]])", r"\1", text)).get("compilerOptions", {})
+        base = options.get("baseUrl", ".")
+        return [(k, [posixpath.join(base, v) for v in vs]) for k, vs in options.get("paths", {}).items()]
+    except (ValueError, AttributeError, TypeError):
+        return []
+
+
+def resolve_alias(root: Path, rel: str, spec: str, files: dict[str, FileInfo], cache: dict) -> str | None:
+    folder = posixpath.dirname(rel)
+    while True:
+        if folder not in cache:
+            found = next((c for n in ("tsconfig.json", "jsconfig.json") if (c := root / folder / n).is_file()), None)
+            cache[folder] = ts_aliases(found) if found else []
+        for pattern, targets in cache[folder]:
+            head, star, tail = pattern.partition("*")
+            if spec == pattern or (star and spec.startswith(head) and spec.endswith(tail)):
+                middle = spec[len(head):len(spec) - len(tail)] if star else ""
+                for t in targets:
+                    hit = resolve_js(posixpath.join(folder, "_"), t.replace("*", middle), files)
+                    if hit:
+                        return hit
+        if not folder:
+            return None
+        folder = posixpath.dirname(folder)
+
+
+def link(root: Path, files: dict[str, FileInfo]) -> None:
     py_index = python_module_index(files)
+    rooted = python_rooted_index(files)
+    aliases: dict = {}
     for rel, info in files.items():
         # scripts run from their own folder import siblings by bare name (`import common`)
         sibling = rel.rsplit("/", 1)[0].replace("/", ".") + "." if "/" in rel else ""
         for imp in info.raw_imports:
             if rel.endswith(JS_EXT):
-                target = resolve_js(rel, imp, files)
+                if imp.startswith("."):
+                    target = resolve_js(rel, imp, files)
+                else:
+                    target = resolve_alias(root, rel, imp, files, aliases)
+                unsure = "/" in imp  # a bare name is a package
             else:
-                target = py_index.get(imp) or py_index.get(sibling + imp)
+                target = py_index.get(imp) or py_index.get(sibling + imp) or nearest(rel, rooted.get(imp, []))
+                unsure = "." in imp
             if target and target != rel:
                 info.imports.add(target)
                 files[target].used_by.add(rel)
+            elif not target and unsure:
+                info.unresolved.append(imp)
 
 
 def scan(root: Path) -> dict[str, FileInfo]:
     files = {rel: extract(root, rel) for rel in list_files(root)}
-    link(files)
+    link(root, files)
     return files
+
+
+def resolves_imports(rel: str) -> bool:
+    return rel.endswith((".py", *JS_EXT))
 
 
 # ---------- output ----------
@@ -246,7 +321,10 @@ def find(root: Path, name: str) -> str:
         out.append(f"{info.rel}:{s.line}  {s.text.strip()}")
         # only importers that actually mention the name; an import alone is a false lead
         refs = []
-        for rel in [info.rel, *sorted(info.used_by)]:
+        # without import resolution, every file of the same language is a candidate
+        others = info.used_by if resolves_imports(info.rel) else {
+            r for r in files if r != info.rel and Path(r).suffix == Path(info.rel).suffix}
+        for rel in [info.rel, *sorted(others)]:
             text = (Path(root) / rel).read_text(encoding="utf-8", errors="replace")
             refs += [f"{rel}:{i}" for i, line in enumerate(text.splitlines(), 1)
                      if word.search(line) and not (rel == info.rel and i == s.line)]
@@ -273,6 +351,30 @@ def resolve_target(files: dict[str, FileInfo], target: str) -> list[tuple[str, S
     return [(info.rel, s) for info in files.values() for s in info.symbols if s.name == target]
 
 
+def blind_spots(root: Path, files: dict[str, FileInfo], starts: list[tuple[str, Symbol | None]]) -> list[str]:
+    """Why the import graph may be missing users of the target."""
+    notes: list[str] = []
+    for rel, sym in starts:
+        suffix = Path(rel).suffix
+        if not resolves_imports(rel):
+            names = [sym.name] if sym else [s.name for s in files[rel].symbols]
+            hits = [r for r in files if r != rel and Path(r).suffix == suffix
+                    and any(mentions(root, r, n) for n in names)]
+            notes.append(f"Imports are not resolved for {suffix} files, so who uses {rel} is unknown. "
+                         + ("Text matches (unconfirmed): " + ", ".join(hits[:MAX_SYMBOLS]) if hits else "Search with grep."))
+            continue
+        stem = Path(rel).stem
+        if stem in ("index", "__init__"):
+            stem = Path(rel).parent.name
+        js = rel.endswith(JS_EXT)
+        maybe = [f'{r} ("{spec}")' for r, info in files.items() if r.endswith(JS_EXT) == js
+                 for spec in info.unresolved
+                 if (spec.rsplit("/" if js else ".", 1)[-1].split(".")[0] == stem)]
+        if maybe:
+            notes.append(f"May also import {rel} (import not resolved): " + ", ".join(maybe[:MAX_SYMBOLS]))
+    return list(dict.fromkeys(notes))
+
+
 def impact(root: Path, target: str, depth: int = 3) -> str:
     root = Path(root)
     files = scan(root)
@@ -292,7 +394,10 @@ def impact(root: Path, target: str, depth: int = 3) -> str:
         seen.update(frontier)
         frontier = sorted({u for rel in frontier for u in files[rel].used_by} - seen)
         hop += 1
+    notes = blind_spots(root, files, starts)
     if total == 0:
+        if notes:
+            return "\n".join([out[0], "no importers found through resolved imports; this does not mean it is unused.", *notes])
         return out[0] + "\nnothing in this repo imports it (it may still be loaded dynamically, by config, or from outside)."
     if frontier:
         rest = set(frontier)
@@ -301,6 +406,7 @@ def impact(root: Path, target: str, depth: int = 3) -> str:
             rest.update(frontier)
         out.append(f"… {len(rest)} more beyond {depth} hop{'s' if depth > 1 else ''} (raise --depth)")
     out.append(f"{total} file(s) within {min(depth, hop - 1)} hop(s). Imports only: dynamic calls and config are not seen.")
+    out += notes
     return "\n".join(out)
 
 
@@ -327,7 +433,9 @@ def path(root: Path, source: str, dest: str) -> str:
             if nxt not in prev:
                 prev[nxt] = (cur, how)
                 queue.append(nxt)
-    return f"no import path between {source} and {dest} (they may be linked dynamically; try grep)."
+    unknown = sorted({Path(r).suffix for r in [*a, *b] if not resolves_imports(r)})
+    why = f"imports are not resolved for {', '.join(unknown)} files" if unknown else "they may be linked dynamically"
+    return f"no import path between {source} and {dest} ({why}; try grep)."
 
 
 def neighbours(files: dict[str, FileInfo], rel: str) -> set[str]:

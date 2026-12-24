@@ -307,5 +307,47 @@ class CliTest(Base):
         self.assertNotIn(".nuts", repo_map.build_map(self.root))
 
 
+class BlindSpotTest(unittest.TestCase):
+    def repo(self, files, git=False):
+        root = make_repo(files)
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        if git:
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+        return root
+
+    def test_package_below_the_repo_root_is_resolved(self):
+        root = self.repo({"backend/app/__init__.py": "", "backend/app/models.py": "class Item: pass\n",
+                          "backend/app/api.py": "from app.models import Item\n"})
+        self.assertIn("backend/app/api.py", repo_map.impact(root, "backend/app/models.py"))
+
+    def test_tsconfig_path_alias_is_resolved(self):
+        root = self.repo({"tsconfig.json": '{ // c\n "compilerOptions": {"paths": {"@/*": ["./src/*"],}}}\n',
+                          "src/db.ts": "export function open() {}\n", "src/app.ts": 'import { open } from "@/db"\n'})
+        self.assertIn("1 hop: src/app.ts", repo_map.impact(root, "src/db.ts"))
+
+    def test_unconfigured_alias_is_reported_not_denied(self):
+        root = self.repo({"src/db.ts": "export function open() {}\n", "src/app.ts": 'import { open } from "@/db"\n'})
+        out = repo_map.impact(root, "src/db.ts")
+        self.assertIn('src/app.ts ("@/db")', out)
+        self.assertNotIn("nothing in this repo imports it", out)
+
+    def test_unresolved_language_says_importers_are_unknown(self):
+        root = self.repo({"pkg/db.go": "package pkg\nfunc Open() {}\n",
+                          "main.go": 'package main\nimport "x/pkg"\nfunc main() { pkg.Open() }\n'})
+        out = repo_map.impact(root, "pkg/db.go")
+        self.assertIn("not resolved for .go", out)
+        self.assertIn("main.go", out)
+        self.assertNotIn("nothing in this repo imports it", out)
+        self.assertIn("main.go:3", repo_map.find(root, "Open"))
+
+    def test_non_ascii_names_and_deleted_files_in_a_git_repo(self):
+        root = self.repo({"報表.py": "def run(): pass\n", "gone.py": "x = 1\n"}, git=True)
+        (root / "gone.py").unlink()
+        text = repo_map.build_map(root)
+        self.assertIn("## 報表.py", text)
+        self.assertNotIn("gone.py", text)
+
+
 if __name__ == "__main__":
     unittest.main()
