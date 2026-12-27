@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 — 2026-12-24
+
+- 修正和 `roadmap` 的矛盾：原本說兩者用相同的一次一題訪談，實際上 `roadmap` 可以把獨立問題併在一則。description 未改。
+
 ## 1.1.1 — 2026-12-13
 
 - Triage 加一條：整個多里程碑專案或要跨 session 分工時改用 `roadmap`。

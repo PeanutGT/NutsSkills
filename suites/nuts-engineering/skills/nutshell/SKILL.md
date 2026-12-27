@@ -3,7 +3,7 @@ name: nutshell
 description: "Use at the start of every software engineering task (building, fixing, reviewing, planning, refactoring, shipping), together with any more specific skill that applies. Holds the always-on baseline rules and picks which engineering skill to load next."
 license: Apache-2.0
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -64,7 +64,7 @@ clarify → spec → plan → tdd ⇄ debug → verify → code-review → ship
        repo-map / design / simplify / fresh-eyes can be called at any point
 ```
 
-Small tasks skip early steps: a one-line fix goes straight to `tdd` → `verify`. A typo needs no skill at all.
+Small tasks skip early steps: a one-line bug fix goes `debug` → `verify` (`debug` adds the regression test), and a one-line behavior change goes `tdd` → `verify`. A typo needs no skill at all.
 
 ## Rules
 - The user's explicit instructions override any skill.
