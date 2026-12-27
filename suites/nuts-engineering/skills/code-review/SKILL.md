@@ -3,7 +3,7 @@ name: code-review
 description: "Use when reviewing a diff, branch, or PR, when asked whether it is safe to merge, and when acting on review comments (the reviewer says X, address the feedback). Covers giving reviews on two separate axes (spec and standards) and verifying feedback before applying it."
 license: Apache-2.0
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -16,8 +16,11 @@ metadata:
 **Core rule:** Every reported finding has been checked against the code and names a concrete failure: this input, in this state, gives this wrong result.
 
 ### 1. Pin what you are reviewing
-- Find the base (the user's ref, or the merge-base with the default branch) and capture `git diff <base>...HEAD` plus `git log <base>..HEAD --oneline`.
-- Stop early if the ref does not resolve or the diff is empty.
+- Find the base: the user's ref, or the default branch.
+- **Reviewing the current work:** include what is not committed yet. Capture `git diff $(git merge-base <base> HEAD)` (committed, staged and unstaged), and read the new files listed by `git status --porcelain --untracked-files=all`.
+- **Reviewing a named branch or PR:** capture `git diff <base>...<branch>`; local uncommitted changes are not part of it.
+- In both cases read `git log <base>..<HEAD or branch> --oneline`.
+- Stop early if the ref does not resolve, or there is no diff and no new file.
 - Read the whole diff, then the surrounding code it touches. Bugs often live in what the diff did not change.
 
 ### 2. Find what the change is judged against
