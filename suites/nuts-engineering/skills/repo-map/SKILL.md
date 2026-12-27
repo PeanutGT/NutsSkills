@@ -4,7 +4,7 @@ description: "Use when starting work in an unfamiliar or large repository, befor
 license: Apache-2.0
 compatibility: Needs Python 3.9+ to run scripts/repo_map.py (stdlib only). Uses git ls-files when the folder is a git repo.
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -41,7 +41,7 @@ Skip it for a one-file change when you already know the file, and when a single 
    python SKILL_DIR/scripts/repo_map.py . --impact shop/models.py      # who imports it, by distance (default 3 hops; --depth N)
    python SKILL_DIR/scripts/repo_map.py . --path api/handlers.py Item  # shortest import chain, with direction per step
    ```
-   For a symbol, `--impact` starts only from importers that mention the name. Both follow imports only: dynamic calls, config, and string lookups are invisible, so say so when you report the result.
+   For a symbol, `--impact` starts only from importers that mention the name. Both follow imports only: dynamic calls, config, and string lookups are invisible, so say so when you report the result. When `--impact` lists unresolved or unconfirmed files, check them before calling a change safe.
    Whole-repo shape:
    ```bash
    python SKILL_DIR/scripts/repo_map.py . --hubs 10     # files most others import: read these first, change them carefully
@@ -62,8 +62,8 @@ imports: shop/models.py
 used by: tests/test_cart.py
 ```
 - Python is parsed with `ast` (classes, methods, functions, signatures, relative and absolute imports).
-- JS/TS: exported functions, classes, consts, interfaces/types; relative imports are resolved to files.
-- Go, Rust, Java, Kotlin, C#, Ruby, PHP, Swift: top-level types and public functions by pattern. Imports are not resolved for these.
+- JS/TS: exported functions, classes, consts, interfaces/types; relative imports and `paths` aliases from `tsconfig.json` / `jsconfig.json` (not followed through `extends`) are resolved to files.
+- Go, Rust, Java, Kotlin, C#, Ruby, PHP, Swift: top-level types and public functions by pattern. Imports are not resolved for these, so `--find` and `--impact` fall back to text matches.
 - Private names (leading `_`) are hidden. Vendored and build folders (`node_modules`, `dist`, `.venv`, …) are skipped.
 
 ## Rules

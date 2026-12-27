@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 — 2026-12-24
+
+- 修正 `--impact` 誤報「沒有任何檔案 import 它」：能解析不在 repo 根目錄的 Python 套件與 `tsconfig.json`／`jsconfig.json` 的路徑別名；解析不到的 import 會列出「可能也有用到」；Go、Rust 等不解析 import 的語言改為明說未知，並列出文字比對到的檔案（`--find` 同樣改為搜尋同語言的檔案）。
+- 修正 git repo 裡的中文等非 ASCII 檔名從 map 消失。
+- 修正已刪除但未 stage 的檔案讓腳本中斷。
+
 ## 1.3.0 — 2026-12-13
 
 - 新增 `--hubs [N]`（被最多檔案 import 的核心檔案）、`--clusters`（以 import 關係做貪婪模組度分群，輸出穩定；連在一起的檔案少於 15 個時不分群）、`--mermaid X`（某一群或某個檔案與其鄰居的 Mermaid 圖）。description 未改。
