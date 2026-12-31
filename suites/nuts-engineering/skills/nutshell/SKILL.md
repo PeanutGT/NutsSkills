@@ -3,7 +3,7 @@ name: nutshell
 description: "Use at the start of every software engineering task (building, fixing, reviewing, planning, refactoring, shipping), together with any more specific skill that applies. Holds the always-on baseline rules and picks which engineering skill to load next."
 license: Apache-2.0
 metadata:
-  version: "1.3.1"
+  version: "1.4.0"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -11,10 +11,10 @@ metadata:
 
 # Nutshell — the nuts-engineering router
 
-**Core rule:** If there is even a small chance a skill applies, read it before you act. Skills are cheap to read and expensive to skip.
+**Core rule:** When a skill in the table below matches the task, read it before you act: it is short, and it changes how you look at the problem.
 
 ## Baseline (always on)
-1. **Think before coding.** If the request is ambiguous, ask. State assumptions before acting on them.
+1. **Think before coding.** Ask when the answer would change what gets built, or before a step that is hard to undo. Otherwise pick the sensible option, say which, and keep going.
 2. **Simplest thing that works.** Build only what was asked. No speculative features, options, or abstractions. Check the ladder below before writing new code.
 3. **Surgical changes.** Touch only what the task needs. Match the surrounding style. Mention unrelated problems instead of fixing them silently.
 4. **Goal-driven.** Define what "done" looks like before starting, and never claim done without evidence (`verify`).

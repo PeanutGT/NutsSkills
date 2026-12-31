@@ -7,6 +7,7 @@
 ## 一、設計決策
 
 - 套組 = 路由 `nutshell`（四條行為底線＋挑選下一個 skill）＋各階段一個 skill：roadmap、clarify、spec、plan、tdd、debug、verify、code-review、design、simplify、ship、writing-skills、fresh-eyes，加上工具型的 `repo-map`
+- 上游版本與模型的對照紀錄見下方「取材來源」，下次同步從那裡接
 - 每個 skill 獨立可用，彼此只用「Related: …」互相指引，不互相 import
 - 參考外部頂尖 skill（mattpocock/skills、obra/superpowers、addyosmani/agent-skills、google/elephant-goldfish-model）時**以自己的話改寫**，不複製原文
 - 每個 skill 都要有 `evals/triggers.json`（3 應觸發／2 不應觸發）與 `evals/behavior/`；宣稱「有幫助」前要跑過沒有 skill 的 baseline
@@ -29,6 +30,20 @@
 - 2026-12-13：文件與 skill 內容檢視，修正過時資訊與矛盾（repo-map 完成條件、兩份 plugin.json 要同步的規則）；另一個 PR 整理措辭：code-review／design／ship 補完成條件、clarify 指向 roadmap、roadmap description 縮短
 - 2026-12-13：15 個 skill 觸發測試重跑：Sonnet 74/75、Opus 75/75。nutshell 從 0/3 修到 3/3，roadmap 與 clarify 分界正常（見 RESULTS.md 第四輪）
 - 2026-12-24：repo-map 1.3.1 修 `--impact` 誤報、中文檔名漏掉、刪檔中斷。同次檢視還有未處理項目：`--find` 漏掉經 `__init__.py` 轉出的呼叫端；README／marketplace 寫 map 約原始碼 1/20–1/30，本 repo 實測 13.3 倍
+
+### 取材來源（2026-12-31 對照）
+
+| 來源 | 看到的最新版 | 結果 |
+|---|---|---|
+| obra/superpowers | v7.1.0（12-12） | 採用：小改動不寫文件、送審前跑計畫檢查、刪除前列檔案 |
+| addyosmani/agent-skills | 0.6.22（12-30，第三方摘要頁） | 採用：repo 測試規定優先 |
+| mattpocock/skills | v1.3.2（10-29） | 上次已涵蓋 |
+| DietrichGebert/ponytail | v5.4.0（12-12） | 不採用：task-to-pr 與 ship／code-review 重疊 |
+| Graphify-Labs/graphify | 0.9.133（12-23） | 不採用：多為它自己的解析器修正 |
+| google/elephant-goldfish-model | 無版本號 | 流程沒有看到需要跟進的變化 |
+| Ethan-OwO/Project-planning-skill | **沒讀到**（抓取服務限流） | 下次補看 |
+
+模型：Claude Fable 5.2、Opus 5.6、Sonnet 5.6、Haiku 5.5（官方 models overview）。**本次改版還沒在任何模型上跑評測**；RESULTS.md 的結果是舊版 skill、舊模型。
 
 ## 三、待辦（依優先順序）
 

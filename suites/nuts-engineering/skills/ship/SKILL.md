@@ -3,7 +3,7 @@ name: ship
 description: "Use when committing changes, writing a commit message, opening a pull request, or finishing a development branch. Covers branch naming, commit hygiene, PR descriptions, and the pre-merge checklist."
 license: Apache-2.0
 metadata:
-  version: "1.1.1"
+  version: "1.2.0"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -59,7 +59,7 @@ What could break; rollback plan if relevant.
 - [ ] Migrations reversible; feature flags in place for risky changes
 
 ## Finishing a branch
-After merge: delete the branch, close related tickets, and note follow-ups.
+After merge: close related tickets and note follow-ups. Before deleting a branch or worktree, list the uncommitted and untracked files that would be lost, and ask first.
 
 ## Rules
 - Ask before pushing, force-pushing, or merging unless the user already said to.

@@ -3,7 +3,7 @@ name: plan
 description: "Use when work has more than a few steps, touches several files, or follows an approved spec, before starting implementation. Breaks the work into small vertical slices that can each be verified on their own."
 license: Apache-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -12,6 +12,8 @@ metadata:
 # Plan the work
 
 **Core rule:** Write the plan so that an engineer with zero context on this codebase could execute it — and no longer than that requires.
+
+If the whole change and how to check it fit in one message, say it there and get a yes; no plan file is needed.
 
 ## Process
 1. Read the spec (or the agreed requirements) and the code areas involved (`repo-map` helps in a large repo).
@@ -57,6 +59,7 @@ Constraints: rules every slice must respect (no new dependencies, keep API X sta
 
 ## While executing
 - Mark a slice done only after its verify command passes.
+- After the last slice, run every check the plan lists before asking for review.
 - If reality differs from the plan, stop and update the plan before continuing.
 - Do not quietly expand scope. New ideas go into a "Later" list.
 

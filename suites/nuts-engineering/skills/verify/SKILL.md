@@ -3,7 +3,7 @@ name: verify
 description: "Use before claiming any work is done, fixed, working, or passing, before saying a task or requirement is complete, and before committing or opening a PR. Requires running the check and showing its output as evidence."
 license: Apache-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -22,6 +22,7 @@ Before any claim of success — including "Great!", "Done!", or moving on to the
 3. **Read the output**: exit code, failure count, warnings.
 4. **Report what you saw**, with the command and the relevant lines.
 5. If anything failed or could not be run, say so plainly. "47/48 passing" is not "passing".
+6. In the final report, list every change you made and anything you assumed, did not read, or did not test.
 
 ## What counts as evidence
 | Claim | Evidence | Not enough |
