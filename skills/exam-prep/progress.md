@@ -36,7 +36,7 @@
 
 ## 二、現況
 
-- **最新版本：2.5.0**（2027-01-02，PDF 書籤、舊格式、同名檔案），**尚未發 Release**；已發布 Release：`exam-prep-v2.0.0`、`exam-prep-v2.1.0`、`exam-prep-v2.2.1`、`exam-prep-v2.2.2`、`exam-prep-v2.3.0`、`exam-prep-v2.4.0`、`exam-prep-v2.4.1`、`exam-prep-v2.4.2`（2.2.0 沒有單獨發）
+- **最新版本：2.5.0**（2027-01-02，PDF 書籤、舊格式、同名檔案）；已發布 Release：`exam-prep-v2.0.0`、`exam-prep-v2.1.0`、`exam-prep-v2.2.1`、`exam-prep-v2.2.2`、`exam-prep-v2.3.0`、`exam-prep-v2.4.0`、`exam-prep-v2.4.1`、`exam-prep-v2.4.2`、`exam-prep-v2.5.0`（2.2.0 沒有單獨發）
 - 這個雲端環境的 git 代理不允許推 tag（HTTP 403），發版改用 GitHub Actions 手動觸發 Release workflow
 - CI 綠燈：格式檢查＋三主題渲染＋ingest＋preview
 - 檔案導覽：`SKILL.md`（約 3.2k tokens）→ `references/`（讀資料、語法、地圖、圖表、出題、驗算）→ `references/styles/`（五種整理方式各一份）
@@ -85,7 +85,7 @@ python tools/smoke_test.py --out %TEMP%/smoke           # 三主題渲染＋inge
 
 ### 2. 從 GitHub 安裝實測
 
-- Claude.ai：Release 的 `exam-prep-2.4.1.zip` 上傳（**使用者自己做**；2026-10-31 時這台電腦從 Claude.ai 同步下來的 exam-prep 還是 2.0.0）
+- Claude.ai：Release 的 `exam-prep-2.5.0.zip` 上傳（**使用者自己做**；2026-10-31 時這台電腦從 Claude.ai 同步下來的 exam-prep 還是 2.0.0）
 - Claude Code：**2026-10-31 在 Windows 完成**。用桌面版內建的 `claude.exe plugin marketplace add PeanutGT/NutsSkills` → `plugin install exam-prep@nutsskills` 安裝成功，`plugin details` 顯示 skill 常駐約 220 tokens、觸發時約 4.2k。發現：
   - 版本顯示成 commit hash（`2e917803f8dc`），因為 marketplace.json 的 plugin 條目沒有 `version`。加了之後每次發版都要記得一起改，否則 Claude Code 不會更新
   - `source: "./"` 會把整個 repo（含 music-studio、docs 圖片、evals）複製進 plugin 快取，只是多佔空間，不影響使用
@@ -106,6 +106,7 @@ python tools/smoke_test.py --out %TEMP%/smoke           # 三主題渲染＋inge
 ## 三、待辦
 
 ### 需要驗證
+- [ ] **2.5.0 在 Windows（MSI）實測**：用真實的舊檔跑 `ingest.py "舊投影片.ppt" "舊文件.doc"`（要先裝 LibreOffice）。通過標準：報告沒有「讀取失敗」、中文正常、`.ppt` 的講者備註還在。有問題就修好發 2.5.1
 - [ ] **2.1.0 尚未端到端實跑**：用新流程（ingest → materials.md → 文件）從頭產出一整套，確認 Claude 確實不再重讀原始檔、輸出品質沒有退步。建議用資料結構期中考（Ch1–Ch4）實測
 - [x] Windows 本機（Claude Code）實跑（2026-10-31，修正發為 2.2.2）
 - [ ] **在真的 Codex 上實跑**：`codex plugin marketplace add` → `install`、`$exam-prep` 觸發、沙箱裡 `setup.py --check`、沙箱外安裝、Chromium 能不能在沙箱內啟動（不行就要核准在沙箱外渲染）
