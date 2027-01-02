@@ -1,6 +1,6 @@
 ---
 name: nutshell
-description: "Use at the start of every software engineering task (building, fixing, reviewing, planning, refactoring, shipping), together with any more specific skill that applies. Holds the always-on baseline rules and picks which engineering skill to load next."
+description: "Use at the start of every software engineering task (building, fixing, reviewing, planning, refactoring, shipping), together with any more specific skill that applies: choosing debug, code-review or another skill never replaces it. Holds the always-on baseline rules and picks which engineering skill to load next."
 license: Apache-2.0
 metadata:
   version: "1.4.0"

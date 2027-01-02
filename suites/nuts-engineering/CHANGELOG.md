@@ -11,6 +11,7 @@ nuts-engineering 套組的版本紀錄。各 skill 自己的版本見 `skills/<n
 - **tdd 1.2.0**：repo 自己的測試規定優先。
 - **verify 1.2.0**：回報列出改動、假設與沒測的部分。
 - **ship 1.2.0**：刪 branch／worktree 前列出會遺失的檔案並詢問。
+- **fresh-eyes 1.0.1**，以及 nutshell、tdd 的描述：修 Haiku 5.5 的觸發漏選；tdd 明確要求一次一個測試。
 - **writing-skills 1.2.0**：對齊官方 skill 寫作指南。
 - 修正（#47–#49）：repo-map 不再對解析不了的 import 回報「沒人使用」；code-review 審目前工作時納入未 commit 的改動；clarify／roadmap／nutshell／debug 的矛盾規則。
 

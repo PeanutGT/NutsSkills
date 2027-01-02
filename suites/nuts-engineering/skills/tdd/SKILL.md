@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: "Use before writing any implementation code for a feature, bugfix, or behavior change. Drives the work with one failing test at a time (red, green, refactor) at an agreed public seam."
+description: "Use before writing any implementation code for a feature, bugfix, or behavior change, including a request to fix a known bug (load it together with debug). Drives the work with one failing test at a time (red, green, refactor) at an agreed public seam."
 license: Apache-2.0
 metadata:
   version: "1.2.0"
@@ -14,6 +14,8 @@ metadata:
 **Iron law:** No production code without a test that you watched fail first.
 
 A test you never saw fail proves nothing. It may test the wrong thing, or nothing at all.
+
+**One test at a time.** Each edit to a test file adds exactly one test function. Run it, watch it fail, make it pass, and only then write the next. Writing two or three tests in one edit breaks this, even when you already know all the cases: keep the rest as a short list in your head or your notes.
 
 ## When to use
 - New features and behavior changes
@@ -31,7 +33,7 @@ A **seam** is the public boundary where you observe behavior: a function's signa
 
 ## The cycle
 1. **Pick one behavior**: the smallest next thing. Start simple: zero, empty, one.
-2. **RED**: one test, named for the behavior (`rejects passwords shorter than 8 chars`).
+2. **RED**: add one test function (not a group), named for the behavior (`rejects passwords shorter than 8 chars`).
 3. **Watch it fail** for the expected reason (an assertion, not an import error or typo).
 4. **GREEN**: the minimum code that passes. Hardcoding is fine until a test forbids it.
 5. **Run the relevant suite.** All green.

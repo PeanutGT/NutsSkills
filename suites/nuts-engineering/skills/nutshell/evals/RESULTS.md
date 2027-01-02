@@ -143,3 +143,9 @@ repo-map description 加上「改動可能影響哪些檔案」，triggers.json 
 - Haiku 的 tdd 一次寫多個測試：這條規則本次沒改，未處理。
 
 **觸發**（78 題，description 未改）：Opus 78/78、Sonnet 78/78、Haiku 74/78。Haiku 的 4 個失誤都是只挑了一個最具體的 skill（nutshell 2 次沒一起選；tdd、fresh-eyes 各 1 次被 debug、verify 取代）。
+
+### 第五輪補修（2027-01-02）：Haiku 5.5 的兩類問題
+
+- tdd 加「一次一個測試函式」規則；nutshell、tdd、fresh-eyes 改描述。
+- tdd：Haiku 三個獨立 subagent（slugify、parse_duration、truncate，n=3）。背景程式每 0.1 秒記錄測試檔的 `def test_` 數量，三次都是一次只增加 1 個。
+- 觸發（78 題重跑）：Opus 78/78、Sonnet 78/78、Haiku 78/78。描述是看著那 4 個失誤改的，同一套題目的滿分不代表沒看過的 prompt 也一樣。
