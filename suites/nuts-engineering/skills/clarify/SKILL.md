@@ -3,7 +3,7 @@ name: clarify
 description: "Use when a request is vague, open-ended, or a new feature idea (I want to build X, add support for Y), before writing a spec, plan, or code. Decides whether questions are needed at all, then interviews one question at a time until goals, constraints, and edge cases are unambiguous."
 license: Apache-2.0
 metadata:
-  version: "1.1.2"
+  version: "1.2.0"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills
@@ -18,6 +18,7 @@ Building the wrong thing well is still building the wrong thing. Asking about th
 ## 0. Triage first
 Ask yourself: what do I know about what they want, and why?
 - **Everything that matters is in the request** ("make the button blue"): do it and say what you did. No interview.
+- **A small change where you can already propose the whole design:** put it in your first reply, mark your choices as proposals, and ask for one yes. Skip the interview.
 - **Something non-trivial is missing:** continue below.
 - **A whole multi-milestone project, or work split across sessions:** use `roadmap` instead. It settles decisions in the same parent-before-child order, but may put independent questions in one message.
 

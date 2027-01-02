@@ -1,9 +1,9 @@
 ---
 name: fresh-eyes
-description: "Use before handing over a spec, plan, or design for approval, before an irreversible or cross-module decision, before claiming a non-obvious fact (safe, scales, matches the spec), and when reviewing a large diff. A reviewer with no conversation history reads it cold."
+description: "Use before handing over a spec, plan, or design for approval, before an irreversible or cross-module decision, before claiming a non-obvious fact (safe, idempotent, thread-safe, scales, matches the spec), when the user needs to be sure such a fact holds before merging, and when reviewing a large diff. A reviewer with no conversation history reads it cold."
 license: Apache-2.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: PeanutGT
   suite: nuts-engineering
   repository: https://github.com/PeanutGT/NutsSkills

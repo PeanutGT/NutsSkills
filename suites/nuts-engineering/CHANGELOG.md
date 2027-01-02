@@ -2,6 +2,19 @@
 
 nuts-engineering 套組的版本紀錄。各 skill 自己的版本見 `skills/<name>/CHANGELOG.md`（本目錄底下）。
 
+## 未發版
+
+依上游取材對象的新版本與 Claude 最新模型（Fable 5.2、Opus 5.6、Sonnet 5.6、Haiku 5.5）的提示指南調整。內容以自己的話改寫。
+
+- **nutshell 1.4.0**：措辭放緩；只有會改變結果或難以回復時才提問。
+- **clarify 1.2.0、plan 1.2.0**：小改動直接提方案；沒有 spec 的小改動不必寫計畫檔。
+- **tdd 1.2.0**：repo 自己的測試規定優先。
+- **verify 1.2.0**：回報列出改動、假設與沒測的部分。
+- **ship 1.2.0**：刪 branch／worktree 前列出會遺失的檔案並詢問。
+- **fresh-eyes 1.0.1**，以及 nutshell、tdd 的描述：修 Haiku 5.5 的觸發漏選；tdd 明確要求一次一個測試。
+- **writing-skills 1.2.0**：對齊官方 skill 寫作指南。
+- 修正（#47–#49）：repo-map 不再對解析不了的 import 回報「沒人使用」；code-review 審目前工作時納入未 commit 的改動；clarify／roadmap／nutshell／debug 的矛盾規則。
+
 ## 1.2.0 — 2026-12-13
 
 - **新增 `roadmap`**：多里程碑專案或要分給多個 session／thread／agent 的工作，先定目標、技術選擇與里程碑，再逐一進 spec／plan。未知分成「問使用者就能決定」與「要實測才知道」（標 `VERIFY FIRST:` 並寫決定規則，不編暫定值），`USER:` 標出只有使用者能做的步驟，session 間用自足的 brief 交接。參考 Ethan-OwO/Project-planning-skill（MIT）的做法，以自己的話改寫。
