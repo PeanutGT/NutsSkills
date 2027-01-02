@@ -2,7 +2,7 @@
 
 nuts-engineering 套組的版本紀錄。各 skill 自己的版本見 `skills/<name>/CHANGELOG.md`（本目錄底下）。
 
-## 未發版
+## 1.3.0 — 2027-01-02
 
 依上游取材對象的新版本與 Claude 最新模型（Fable 5.2、Opus 5.6、Sonnet 5.6、Haiku 5.5）的提示指南調整。內容以自己的話改寫。
 
@@ -13,7 +13,7 @@ nuts-engineering 套組的版本紀錄。各 skill 自己的版本見 `skills/<n
 - **ship 1.2.0**：刪 branch／worktree 前列出會遺失的檔案並詢問。
 - **fresh-eyes 1.0.1**，以及 nutshell、tdd 的描述：修 Haiku 5.5 的觸發漏選；tdd 明確要求一次一個測試。
 - **writing-skills 1.2.0**：對齊官方 skill 寫作指南。
-- 修正（#47–#49）：repo-map 不再對解析不了的 import 回報「沒人使用」；code-review 審目前工作時納入未 commit 的改動；clarify／roadmap／nutshell／debug 的矛盾規則。
+- **code-review 1.2.1、repo-map 1.3.1、roadmap 1.0.1** 修正（#47–#49）：repo-map 不再對解析不了的 import 回報「沒人使用」；code-review 審目前工作時納入未 commit 的改動；clarify／roadmap／nutshell／debug 的矛盾規則。
 
 ## 1.2.0 — 2026-12-13
 
