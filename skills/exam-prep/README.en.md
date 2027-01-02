@@ -54,7 +54,7 @@ On Claude.ai, **code execution** must be enabled (Settings → Capabilities); mi
 - Chromium for Playwright (auto-installed on first run if missing), Noto Sans/Serif CJK TC fonts recommended
 - Python 3 with `sympy`, `scipy`, `matplotlib`
 - poppler (`pdftotext`, `pdfinfo`, `pdftoppm`) for reading PDFs and layout checks: Windows `winget install oschwartz10612.Poppler` (or `scoop install poppler`, `conda install -c conda-forge poppler`; reopen the terminal afterwards — the xpdf `pdftotext` bundled with Git for Windows is not a substitute); macOS `brew install poppler`; Linux `apt install poppler-utils`
-- Optional: LibreOffice (renders PPTX slides that need viewing), pandoc (better DOCX text)
+- Optional: LibreOffice (reads old .ppt / .doc files; renders PPTX slides that need viewing), pandoc (better DOCX text)
 
 `python scripts/setup.py --check` reports what's missing; `python scripts/setup.py` installs the npm packages, Chromium and Python packages in one go (install poppler and Node.js yourself). With Codex, run it outside the sandbox — see the [install guide](../../README.en.md#openai-codex).
 

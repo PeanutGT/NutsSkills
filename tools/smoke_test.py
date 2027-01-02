@@ -7,7 +7,9 @@ Usage:  python tools/smoke_test.py [--out DIR]
 from __future__ import annotations
 
 import argparse
+import html as html_lib
 from fractions import Fraction
+import re
 import shutil
 import subprocess
 import sys
@@ -98,6 +100,19 @@ def make_vector_pdf(path: Path, pages: int, circuits: set[int], *, template=Fals
             plt.close(fig)
 
 
+def pdf_bookmarks(pdf: Path) -> list[tuple[int, str]]:
+    """(level, title) of every bookmark, top level = 1."""
+    xml = subprocess.run(["pdftohtml", "-xml", "-i", "-q", "-stdout", str(pdf)], capture_output=True, text=True,
+                         encoding="utf-8", errors="replace").stdout
+    found, level = [], 0
+    for tag, title in re.findall(r"<(/?outline|item)\b[^>]*>(?:([^<]*)</item>)?", xml):
+        if tag == "item":
+            found.append((level, " ".join(html_lib.unescape(title).split())))
+        else:
+            level += -1 if tag.startswith("/") else 1
+    return found
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=ROOT / "dist" / "smoke")
@@ -151,6 +166,38 @@ def main() -> int:
     if not ok:
         print(r.stdout + r.stderr)
         failed = True
+    # bookmarks (PDF reader sidebar): sections, pattern cards and Cornell topics, with the math in their titles;
+    # not the SOP-type headings every pattern card repeats
+    (out / "bookmarks.md").write_text(r"""---
+title: 線性代數 重點
+---
+
+## 特徵值 $\lambda$ 與 $P$
+
+### 定義
+
+內文
+
+:::pattern 判斷 $A$ 能否對角化 | 必考 | ★★☆
+#### SOP
+
+步驟
+:::
+
+:::cornell 基本觀念
+:::cue 什麼是特徵值？
+答案
+:::
+:::
+""", encoding="utf-8")
+    r = subprocess.run(["node", str(SKILL / "scripts" / "render.mjs"), str(out / "bookmarks.md"), str(out / "bookmarks.pdf")],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    marks = pdf_bookmarks(out / "bookmarks.pdf") if r.returncode == 0 else []
+    want = [(1, "線性代數 重點"), (2, "特徵值 λ 與 P"), (3, "定義"), (3, "題型 1 判斷 A 能否對角化"), (3, "基本觀念")]
+    print(f"[bookmarks] {'ok' if marks == want else 'FAIL'}")
+    if marks != want:
+        print(f"got {marks}", r.stdout + r.stderr, sep="\n")
+        failed = True
     # ingest + preview on the eval inputs and the rendered PDF
     files = sorted((SKILL / "evals").glob("*/files/*"))
     r = subprocess.run([sys.executable, str(SKILL / "scripts" / "ingest.py"), *map(str, files), "--out", str(out / "ingest")],
@@ -200,6 +247,47 @@ def main() -> int:
     if wrong or not report:
         print(r.stdout + r.stderr)
         failed = True
+    # files with the same name must not overwrite each other's text, and the report points out the likely duplicate
+    from pptx import Presentation
+    same = out / "same-name"
+    same.mkdir()
+    deck = Presentation()
+    slide = deck.slides.add_slide(deck.slide_layouts[1])
+    slide.shapes.title.text = "Slide version: eigenvalues and eigenvectors"
+    slide.notes_slide.notes_text_frame.text = "Teacher stressed the characteristic equation"
+    deck.save(same / "ch5.pptx")
+    shutil.copy(slides, same / "ch5.pdf")
+    r = subprocess.run([sys.executable, str(SKILL / "scripts" / "ingest.py"), str(same / "ch5.pptx"), str(same / "ch5.pdf"),
+                        "--out", str(out / "ingest-same")], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    texts = [t.read_text(encoding="utf-8") for t in (out / "ingest-same" / "text").glob("*.txt")]
+    ok = (r.returncode == 0 and len(texts) == 2 and any("Slide version" in t for t in texts)
+          and "和 `ch5.pptx` 同名" in r.stdout)
+    print(f"[ingest same name] {'ok' if ok else 'FAIL'}")
+    if not ok:
+        print(r.stdout + r.stderr)
+        failed = True
+    # old binary Office files are converted with LibreOffice; speaker notes must survive
+    legacy = out / "legacy"
+    legacy.mkdir()
+    (legacy / "notes.txt").write_text("對角化的充要條件", encoding="utf-8")
+    soffice = shutil.which("soffice")
+    if soffice:
+        for target, source in (("ppt", same / "ch5.pptx"), ("doc", legacy / "notes.txt")):
+            subprocess.run([soffice, "--headless", "--infilter=Text (encoded):UTF8" if target == "doc" else "--norestore",
+                            "--convert-to", target, "--outdir", str(legacy), str(source)],
+                           capture_output=True)
+        r = subprocess.run([sys.executable, str(SKILL / "scripts" / "ingest.py"), str(legacy / "ch5.ppt"),
+                            str(legacy / "notes.doc"), "--out", str(out / "ingest-legacy")], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        text = "".join(t.read_text(encoding="utf-8") for t in (out / "ingest-legacy" / "text").glob("*.txt"))
+        missing = [t for t in ("Slide version", "Teacher stressed", "=== ch5.ppt p.1 ===", "對角化的充要條件",
+                               "=== notes.doc p.1 ===") if t not in text]
+        print(f"[ingest legacy office] {'FAIL missing ' + ', '.join(missing) if missing else 'ok'}")
+        if missing:
+            print(r.stdout + r.stderr)
+            failed = True
+    else:
+        print("[ingest legacy office] skipped: LibreOffice is not installed")
     r = subprocess.run([sys.executable, str(SKILL / "scripts" / "preview.py"), str(out / "sample-modern.pdf"), "--out", str(out / "preview")],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     ok = r.returncode == 0 and list((out / "preview").glob("*-overview-*.png"))
