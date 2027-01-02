@@ -13,7 +13,7 @@ metadata:
 
 **Core rule:** Write the plan so that an engineer with zero context on this codebase could execute it — and no longer than that requires.
 
-If the whole change and how to check it fit in one message, say it there and get a yes; no plan file is needed.
+A small change with no written spec, whose approach and check fit in one message, needs no plan file: say it there and get a yes. An approved spec gets the full plan below.
 
 ## Process
 1. Read the spec (or the agreed requirements) and the code areas involved (`repo-map` helps in a large repo).

@@ -43,7 +43,7 @@
 | google/elephant-goldfish-model | 無版本號 | 流程沒有看到需要跟進的變化 |
 | Ethan-OwO/Project-planning-skill | **沒讀到**（抓取服務限流） | 下次補看 |
 
-模型：Claude Fable 5.2、Opus 5.6、Sonnet 5.6、Haiku 5.5（官方 models overview）。**本次改版還沒在任何模型上跑評測**；RESULTS.md 的結果是舊版 skill、舊模型。
+模型：Claude Fable 5.2、Opus 5.6、Sonnet 5.6、Haiku 5.5（官方 models overview）。2027-01-02 已在 Opus 5.6、Sonnet 5.6、Haiku 5.5 跑行為與觸發測試（RESULTS.md 第五輪，只跑 with skill）。遺留：Haiku 的 tdd 一次寫多個測試、觸發 74/78。
 
 ## 三、待辦（依優先順序）
 

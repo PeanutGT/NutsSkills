@@ -7,7 +7,7 @@ nuts-engineering 套組的版本紀錄。各 skill 自己的版本見 `skills/<n
 依上游取材對象的新版本與 Claude 最新模型（Fable 5.2、Opus 5.6、Sonnet 5.6、Haiku 5.5）的提示指南調整。內容以自己的話改寫。
 
 - **nutshell 1.4.0**：措辭放緩；只有會改變結果或難以回復時才提問。
-- **clarify 1.2.0、plan 1.2.0**：小改動直接提方案、不必寫計畫檔。
+- **clarify 1.2.0、plan 1.2.0**：小改動直接提方案；沒有 spec 的小改動不必寫計畫檔。
 - **tdd 1.2.0**：repo 自己的測試規定優先。
 - **verify 1.2.0**：回報列出改動、假設與沒測的部分。
 - **ship 1.2.0**：刪 branch／worktree 前列出會遺失的檔案並詢問。

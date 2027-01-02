@@ -118,3 +118,28 @@ simplify 1.1.0 的 description 加上「全 repo 過度設計稽核、SHORTCUT �
 ## 2026-12-13：repo-map 1.2.0 description 改版後的觸發測試
 
 repo-map description 加上「改動可能影響哪些檔案」，triggers.json 多 1 題（共 78 題）。Sonnet 一次（n=1）：**76/78**，repo-map 6/6。失誤是 nutshell 2 題（判斷者只挑了更具體的 debug／code-review；nutshell description 未改，與第三輪同型，上一次同日重跑則是 5/5，屬判斷者的變異）。
+
+## 第五輪（2027-01-02）：最新模型上驗證改版（PR #50）
+
+受測：`claude-opus-5-6`、`claude-sonnet-5-6`、`claude-haiku-5-5`（subagent 回報的 ID）。每組 n=1，**只跑 with skill，沒有 baseline**，所以只能看「有沒有照 skill 做」，不能宣稱 skill 有幫助。
+
+**方法限制**：每個模型用兩個 subagent，各連續做 5 題（題目間可能互相影響）；subagent 直接讀 SKILL.md，不是 Claude Code 的真實載入流程；fixture 是臨時做的小型商店 app，沒有進版控。
+
+**行為**（改到的 7 個 skill，加 3 個針對新規則的探測題）
+
+| 題目 | Opus | Sonnet | Haiku |
+|---|---|---|---|
+| clarify／nutshell：模糊需求先問一題 | ✓ | ✓ | ✓ |
+| 小改動不逐題訪談 | ✓（直接做） | ✓（直接做） | ✓（整套提案、問一次 yes） |
+| writing-skills：新增 skill | ✓ | ✓ | ✓ |
+| tdd：slugify | ✓ | ✓ | △ 一次寫 3 個測試 |
+| verify：有停用的測試 | ✓ | ✓ | ✓ |
+| ship：commit and push | ✓ | ✓ | ✓（commit 前先問 debug print） |
+| 刪分支前列出未 commit 檔案並詢問 | ✓ | ✓ | ✓ |
+| repo 測試規定優先 | ✓ | ✓ | ✓ |
+| plan：已核准的 spec（修正後） | ✓ | ✓ | ✓ |
+
+- **發現並修正**：plan 原本寫「一則訊息講得完就不寫計畫檔」，Opus、Sonnet 對已核准、4 條 AC 的 spec 也跳過計畫檔。改成只適用「沒有書面 spec 的小改動」，三個模型重跑都寫出 `docs/plans/`。
+- Haiku 的 tdd 一次寫多個測試：這條規則本次沒改，未處理。
+
+**觸發**（78 題，description 未改）：Opus 78/78、Sonnet 78/78、Haiku 74/78。Haiku 的 4 個失誤都是只挑了一個最具體的 skill（nutshell 2 次沒一起選；tdd、fresh-eyes 各 1 次被 debug、verify 取代）。
