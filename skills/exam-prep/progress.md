@@ -36,12 +36,13 @@
 
 ## 二、現況
 
-- **最新版本：2.4.1**（2026-11-04，修正程式碼審查找到的問題）；已發布 Release：`exam-prep-v2.0.0`、`exam-prep-v2.1.0`、`exam-prep-v2.2.1`、`exam-prep-v2.2.2`、`exam-prep-v2.3.0`、`exam-prep-v2.4.0`、`exam-prep-v2.4.1`（2.2.0 沒有單獨發）
+- **最新版本：2.5.0**（2027-01-02，PDF 書籤、舊格式、同名檔案），**尚未發 Release**；已發布 Release：`exam-prep-v2.0.0`、`exam-prep-v2.1.0`、`exam-prep-v2.2.1`、`exam-prep-v2.2.2`、`exam-prep-v2.3.0`、`exam-prep-v2.4.0`、`exam-prep-v2.4.1`、`exam-prep-v2.4.2`（2.2.0 沒有單獨發）
 - 這個雲端環境的 git 代理不允許推 tag（HTTP 403），發版改用 GitHub Actions 手動觸發 Release workflow
 - CI 綠燈：格式檢查＋三主題渲染＋ingest＋preview
 - 檔案導覽：`SKILL.md`（約 3.2k tokens）→ `references/`（讀資料、語法、地圖、圖表、出題、驗算）→ `references/styles/`（五種整理方式各一份）
 
 ### 實測紀錄
+- 2.5.0（雲端 Linux，2027-01-02）：smoke test 全過；加書籤前後的版面逐頁比對，只有題型卡標題列的標籤位置有極小差異
 - 2.4.1（Windows，2026-11-04）：依程式碼審查報告逐項重現並修正（多個接地、反向頁碼、向量圖門檻、as shown 誤報與 5 項低嚴重度）。向量圖門檻用本機的課本與約 10 份投影片校準（只看線條數，不外流）；非 Big5 檔名實測正常
 - 2.4.0（Windows，2026-11-04）：電路學原文課本（820 頁，使用者提供，不可外流）→ 目錄模式選 Ch4 節點／網目分析 18 頁 → 8 題練習題（6 題附電路圖）＋解答，15 項驗算全過、渲染無警告。抓到並修正：向量電路圖沒被標成要看圖（根本原因：模型看不到電路）、目錄只列到章、`pdfimages` 掃整本書很慢、初稿兩張圖錯（少一段導線、電源極性畫反，手寫方程式驗算抓不到 → 新增 `solve_circuit`）
 - 1.x：線代（特徵值，英文投影片＋考古題）、機統（手機拍的筆記照片）完整跑過；抓到的問題都已修（選擇題雙正解、考古題配分算錯、標題孤立在頁尾等）
@@ -112,8 +113,8 @@ python tools/smoke_test.py --out %TEMP%/smoke           # 三主題渲染＋inge
 ### 可做的改進
 - [x] **整本課本**（2.3.0）：超過 150 頁只給書籤目錄，`book.pdf:120-180` 只讀選定頁，SKILL.md 改為先問範圍。尚未在完整產出流程中實測（模型是否真的照目錄問範圍）
 - [x] **題目缺圖**（2.4.0，使用者回報：電路學練習題沒有電路圖）：第 2 步問「題目附圖」，`figures.schematic` 畫電路／邏輯閘，`solve_circuit` 從圖解答案，render.mjs 對「如圖」卻沒圖的題目印 `figure missing`，ingest 偵測向量圖。力圖、幾何仍靠模型自己用 matplotlib 畫，沒有對應的驗算
-- [ ] render.mjs 產出的 PDF 沒有書籤；Playwright 的 `page.pdf` 有 `outline`／`tagged` 選項，加了之後講義在 PDF 閱讀器裡有章節側欄
-- [ ] `.ppt`／`.doc` 舊格式：有 LibreOffice 時先轉 PDF 再讀；同名檔案（`.pptx` 與 `.pdf`）在報告中提醒只需讀一份
+- [x] PDF 書籤（2.5.0）：`page.pdf` 的 `outline`＋`tagged`。書籤取自標題的無障礙內容，所以題型卡、Cornell 主題用 `role="heading"`，標題裡的 KaTeX 要拿掉 `aria-hidden`；題型卡內的 `####` 刻意不列
+- [x] `.ppt`／`.doc` 舊格式與同名檔案提醒（2.5.0）：`.ppt` 轉 `.pptx`（轉 PDF 會丟掉講者備註），`.doc` 轉 PDF。**尚未在 Windows（MSI）實測**，也沒用真實的舊檔測過（smoke test 的樣本是 LibreOffice 自己轉出來的）
 - [x] plugin 版本號（2026-11-15，issue #28）：`skills/exam-prep/.claude-plugin/plugin.json` 加 `version`，`validate_skills.py` 檢查它和 `metadata.version` 一致，CONTRIBUTING 的發版流程已寫入。之後 Claude Code 只在發版時更新，不再每個 commit 都更新
 - [ ] **ChatGPT 網頁版相容**（使用者問過，尚未決定要不要做；Codex 已在 2.2.0 支援）：
   - 把 KaTeX、Mermaid 打包進 skill，免網路也能渲染（zip 約 50 KB → 5 MB）

@@ -228,11 +228,11 @@ function containers(text) {
         const parts = header.split("|").map((x) => x.trim()).filter(Boolean);
         const name = parts.shift() || "";
         patCounter++;
-        return "\n\n" + keepBlock(`<section class="pattern"><div class="pat-head"><span class="pat-no">題型 ${patCounter}</span><span class="pat-name">${inl(name)}</span><span class="pat-chips">${chips(parts)}</span></div><div class="pat-body">${inner}</div></section>`) + "\n\n";
+        return "\n\n" + keepBlock(`<section class="pattern"><div class="pat-head"><span class="pat-title" role="heading" aria-level="3"><span class="pat-no">題型 ${patCounter}</span> <span class="pat-name">${inl(name)}</span></span><span class="pat-chips">${chips(parts)}</span></div><div class="pat-body">${inner}</div></section>`) + "\n\n";
       }
       if (type === "cue") return "\n\n" + keepBlock(`<div class="cn-row"><div class="cn-cue">${inl(header)}</div><div class="cn-ans">${inner}</div></div>`) + "\n\n";
       if (type === "recap") return "\n\n" + keepBlock(`<div class="cn-recap"><span class="cn-recap-label">一句話總結</span>${inner}</div>`) + "\n\n";
-      if (type === "cornell") return "\n\n" + keepBlock(`<section class="cornell"><div class="cn-title">${header ? inl(header) : ""}</div><div class="cn-colhead"><span>提示（遮住右欄自測）</span><span>內容</span></div>${inner}</section>`) + "\n\n";
+      if (type === "cornell") return "\n\n" + keepBlock(`<section class="cornell"><div class="cn-title"${header ? ' role="heading" aria-level="3"' : ""}>${header ? inl(header) : ""}</div><div class="cn-colhead"><span>提示（遮住右欄自測）</span><span>內容</span></div>${inner}</section>`) + "\n\n";
       if (type === "layer") {
         const [lv, ...rest] = header.split("|").map((x) => x.trim());
         const LV = { "1": ["⏱ 30 秒", "一句話掌握每個概念"], "2": ["⏱ 5 分鐘", "考前必看的重點與公式"], "3": ["📖 完整", "從頭學懂：推導、例題、陷阱"] }[lv] || [lv, ""];
@@ -396,10 +396,18 @@ await page.evaluate(() => {
     wrap.append(h, next);
   }
 });
+// PDF bookmarks come from the headings (role="heading" included) as assistive technology sees them: KaTeX hides its
+// output there, which would leave gaps in the titles; the steps every pattern card repeats would only flood the list
+await page.evaluate(() => {
+  for (const m of document.querySelectorAll(":is(h1, h2, h3, h4, [role=heading]) .katex-html")) m.removeAttribute("aria-hidden");
+  for (const h of document.querySelectorAll(".pat-body h4")) h.setAttribute("role", "presentation");
+});
 const footerTitle = esc(`${meta.title || ""}`);
 await page.pdf({
   path: outPath,
   format: "A4",
+  outline: true,
+  tagged: true, // the outline is built from the tags
   printBackground: true,
   displayHeaderFooter: true,
   headerTemplate: `<div></div>`,

@@ -154,6 +154,7 @@ pre.mermaid-error { color: var(--warn); font-size: .8em; text-align: left; white
 .pat-head { break-after: avoid; border-radius: calc(var(--radius) + 1px) calc(var(--radius) + 1px) 0 0; }
 .pat-body h4 { break-after: avoid; }
 .pat-head { display: flex; align-items: center; gap: .55em; flex-wrap: wrap; padding: .55em .95em; background: var(--accent-soft); border-bottom: 1px solid var(--rule); text-align: left; }
+.pat-title .pat-no { margin-right: .3em; padding-block: .3em; vertical-align: .1em; } /* inline, not flex: flex drops the space, and the PDF bookmark would read 題型 1判斷 */
 .pat-no { font-size: .74em; font-weight: 800; letter-spacing: .06em; color: #fff; background: var(--accent); padding: .1em .6em; border-radius: 99px; }
 .pat-name { font-weight: 800; font-size: 1.08em; color: var(--ink); }
 .pat-chips { margin-left: auto; }

@@ -10,7 +10,7 @@
 python <skill-dir>/scripts/ingest.py <所有資料檔> --out ingest/
 ```
 
-支援 PDF、PPTX、DOCX、Markdown／文字檔、照片。它會：
+支援 PDF、PPTX、DOCX、舊格式 PPT／DOC（需要 LibreOffice）、Markdown／文字檔、照片。它會：
 - 逐頁抽出文字層，存成 `ingest/text/<檔名>.txt`（每頁有 `=== 檔名 p.N ===` 標記，PPTX 連講者備註一起）
 - 判斷**哪些頁面需要看圖**：掃描頁、公式被拆碎、含 PDF 公式字元、以圖為主的頁面、有向量圖的頁面（電路圖、方塊圖、圖表：文字層只剩零散的標籤）、照片
 - 只把這些頁面用低解析度渲染，每 4 張投影片（或 2 頁直式頁面）拼成一張 `ingest/sheets/*.png`
@@ -71,6 +71,8 @@ python <skill-dir>/scripts/ingest.py <所有資料檔> --out ingest/
 
 - **PDF**：ingest 已處理。沒有 poppler 時：`pip install --break-system-packages pdfplumber` 改用 pdfplumber 抽文字
 - **PPTX**：公式常是圖片或 OLE 物件，ingest 會標出這些投影片；需要 LibreOffice（`soffice`）才能轉成圖片。沒有的話請使用者另存成 PDF 上傳
+- **PPT、DOC（舊格式）**：ingest 用 LibreOffice 轉檔後讀取；報告說讀不了時，請使用者另存成 PDF 或新格式
+- **同名檔案**（例如 `ch1.pptx` 和 `ch1.pdf`）：報告會提醒。先比對開頭幾頁，內容相同就只讀一份：有講者備註的 PPTX 優先，否則用 PDF；內容不同就都讀
 - **DOCX**：ingest 用 pandoc 轉文字；含 Word 方程式時會提醒，可請使用者另存 PDF
 - **手寫筆記、照片**：ingest 會縮小到適合閱讀的大小。辨識不確定的字或符號列進「不確定的地方」，不要自行猜測關鍵數值；照片太暗或歪斜看不清時，可用 Pillow 調亮、轉正後再看。手寫筆記和講者備註常反映**老師上課特別強調的地方**，要優先保留
 

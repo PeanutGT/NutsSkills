@@ -19,8 +19,8 @@ Writes into --out:
     text/<file>-outline.md table of contents of a whole book (instead of its text)
     sheets/<file>-K.png    contact sheets of the pages that need viewing (2x2 slides or 2x1 portrait pages)
 
-Supported: .pdf .pptx .docx .md .txt .png .jpg .jpeg .webp .heic(if Pillow can open it).
-Needs: poppler (pdftotext, pdftoppm) for PDFs; python-pptx for .pptx; Pillow for images and sheets.
+Supported: .pdf .pptx .docx .ppt .doc .md .txt .png .jpg .jpeg .webp .heic(if Pillow can open it).
+Needs: poppler (pdftotext, pdftoppm) for PDFs; python-pptx for .pptx; LibreOffice for .ppt and .doc; Pillow for images and sheets.
 """
 from __future__ import annotations
 
@@ -44,6 +44,7 @@ except ImportError:  # pragma: no cover
     sys.exit("Pillow is required: pip install --break-system-packages pillow")
 
 SHEET_MAX = 1568  # long side of a contact sheet; larger images get downscaled by the model anyway
+DOC_KINDS = {"pdf", "pptx", "ppt", "docx", "doc"}
 IMG_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".heic", ".heif"}
 MATH_ALNUM = re.compile(r"[\U0001D400-\U0001D7FF]")  # 𝐴 𝜆 … : math italic letters from PDF formulas
 MATH_SYM = re.compile(r"[∑∏∫√∞≤≥≠≈±∓×÷∂∇λμσθπαβγδεΣΠΔ⁻¹²³ᵀ→⇒⇔∈∉⊂⊆∪∩]")
@@ -109,6 +110,18 @@ def poppler(tool: str) -> str:
 
 def find_soffice() -> str | None:
     return shutil.which("soffice") or next((p for p in SOFFICE_PATHS if Path(p).exists()), None)
+
+
+def convert_office(path: Path, target: str, work: Path) -> Path:
+    """Convert an Office file with LibreOffice; raises RuntimeError with advice for the report."""
+    soffice = find_soffice()
+    if not soffice:
+        raise RuntimeError(f"需要 LibreOffice 才能讀 {path.suffix}；請安裝，或請使用者用 Office 另存成 PDF 或新格式（.pptx／.docx）")
+    subprocess.run([soffice, "--headless", "--convert-to", target, "--outdir", str(work), str(path)], capture_output=True)
+    out = work / f"{path.stem}.{target}"
+    if not out.exists():
+        raise RuntimeError(f"LibreOffice 無法轉換 {path.name}（正開著 LibreOffice 時先關掉再試）；或請使用者另存成 PDF")
+    return out
 
 
 # ----------------------------------------------------------------------------- readers
@@ -217,24 +230,25 @@ def pdf_outline(pdf: Path, n: int) -> str:
     return "\n".join(lines)
 
 
-def read_pdf(src: Source, book_pages: int, name: str):
-    info = run([poppler("pdfinfo"), str(src.path)])
+def read_pdf(src: Source, pdf: Path, book_pages: int, name: str):
+    """`pdf` is src.path itself, or the PDF an old .doc was converted to."""
+    info = run([poppler("pdfinfo"), str(pdf)])
     n = int(re.search(r"Pages:\s+(\d+)", info).group(1))
     if src.wanted is None and n > book_pages:
-        src.outline, src.pages_total = pdf_outline(src.path, n), n
+        src.outline, src.pages_total = pdf_outline(pdf, n), n
         src.note = (f"整本書（{n} 頁），沒有抽全文。先用 `text/{name}-outline.md` 的目錄問使用者範圍，"
                     f"再用 `\"{src.path}:起-迄\"`（PDF 頁碼，可用逗號接多段）只讀選定的頁")
         return
     if src.wanted and src.wanted[-1] > n:
         src.note = f"這份 PDF 只有 {n} 頁，超出的頁碼已略過"
     pages = [pg for pg in (src.wanted if src.wanted is not None else range(1, n + 1)) if 1 <= pg <= n]
-    imgs = pdf_pages_with_images(src.path, pages[0], pages[-1]) if pages else set()
-    drawn = pdf_pages_with_drawings(src.path, pages)
+    imgs = pdf_pages_with_images(pdf, pages[0], pages[-1]) if pages else set()
+    drawn = pdf_pages_with_drawings(pdf, pages)
     pdftotext, texts = poppler("pdftotext"), {}
     for first, last in page_runs(pages, 100) if pages else []:
         # -enc UTF-8 is poppler's default but not xpdf's (Latin-1), in case only xpdf is installed;
         # one call per run because each call parses the whole file (slow on a big textbook); pages end with 
-        out = run([pdftotext, "-enc", "UTF-8", "-layout", "-f", str(first), "-l", str(last), str(src.path), "-"])
+        out = run([pdftotext, "-enc", "UTF-8", "-layout", "-f", str(first), "-l", str(last), str(pdf), "-"])
         texts.update(zip(range(first, last + 1), out.split("")))
     for i in pages:
         text = texts.get(i, "")
@@ -242,10 +256,11 @@ def read_pdf(src: Source, book_pages: int, name: str):
         if i in drawn and not reasons:
             reasons.append("有向量圖（電路圖、示意圖、圖表），文字層讀不到圖的內容")
         src.pages.append(Page(i, text, reasons))
-    src.render_pdf = src.path
+    src.render_pdf = pdf
 
 
-def read_pptx(src: Source, work: Path):
+def read_pptx(src: Source, pptx: Path, work: Path):
+    """`pptx` is src.path itself, or the file an old .ppt was converted to."""
     try:
         from pptx import Presentation
         from pptx.enum.shapes import MSO_SHAPE_TYPE
@@ -253,7 +268,7 @@ def read_pptx(src: Source, work: Path):
         subprocess.run([sys.executable, "-m", "pip", "install", "--break-system-packages", "-q", "python-pptx"])
         from pptx import Presentation
         from pptx.enum.shapes import MSO_SHAPE_TYPE
-    prs = Presentation(str(src.path))
+    prs = Presentation(str(pptx))
     for i, slide in enumerate(prs.slides, 1):
         texts, has_visual = [], False
         for sh in slide.shapes:
@@ -271,17 +286,14 @@ def read_pptx(src: Source, work: Path):
             reasons.append("含圖片、圖表或嵌入公式物件")
         src.pages.append(Page(i, text, reasons))
     # render via LibreOffice only if some slide needs viewing
-    soffice = find_soffice()
-    if any(p.reasons for p in src.pages) and soffice:
-        subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(work), str(src.path)],
-                       capture_output=True)
-        pdf = work / (src.path.stem + ".pdf")
-        if pdf.exists():
-            src.render_pdf = pdf
+    if any(p.reasons for p in src.pages):
+        if find_soffice():
+            try:
+                src.render_pdf = convert_office(pptx, "pdf", work)
+            except RuntimeError:
+                src.note = "LibreOffice 轉檔失敗，需要看圖的投影片請另外處理"
         else:
-            src.note = "LibreOffice 轉檔失敗，需要看圖的投影片請另外處理"
-    elif any(p.reasons for p in src.pages):
-        src.note = "沒有 LibreOffice（soffice），無法把需要看圖的投影片轉成圖片；可請使用者另存成 PDF 上傳"
+            src.note = "沒有 LibreOffice（soffice），無法把需要看圖的投影片轉成圖片；可請使用者另存成 PDF 上傳"
 
 
 def read_docx(src: Source):
@@ -393,6 +405,24 @@ def parse_target(arg: str) -> tuple[Path, list[int] | None, str]:
     return path, sorted(set(pages)), m.group(2)
 
 
+def unique_name(name: str, used: list[str]) -> str:
+    """ch1, ch1_2, ch1_3 ...: two files called ch1 would otherwise overwrite each other's output."""
+    taken = {u.casefold() for u in used}  # Windows and macOS file names ignore case
+    candidate, k = name, 2
+    while candidate.casefold() in taken:
+        candidate, k = f"{name}_{k}", k + 1
+    return candidate
+
+
+def same_document(src: Source, earlier: list[Source]) -> str:
+    """Note for a file that looks like another format of one already read (ch1.pptx exported as ch1.pdf)."""
+    if src.kind not in DOC_KINDS or not (src.pages or src.outline):
+        return ""
+    twin = next((e for e in earlier if e.kind in DOC_KINDS and e.kind != src.kind and (e.pages or e.outline)
+                 and e.path.stem.casefold() == src.path.stem.casefold()), None)
+    return f"和 `{twin.path.name}` 同名，可能是同一份的不同格式：先比對開頭幾頁，內容相同就只讀一份" if twin else ""
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+", help='files; "file.pdf:120-180,200" reads only those PDF pages')
@@ -423,16 +453,23 @@ def main() -> int:
         ext = f.suffix.lower()
         src = Source(f, ext.lstrip("."), wanted=wanted, spec=spec)
         # the range goes into the name: the same book may be given twice with different chapters
-        name = safe(f.stem) + (f"_p{spec.replace(',', '_')}" if spec else "")
+        base = safe(f.stem) + (f"_p{spec.replace(',', '_')}" if spec else "")
+        name = unique_name(base, names)
+        src_work = work / str(len(sources))  # per file: same-named files convert to the same file name
+        src_work.mkdir()
         try:
             if ext == ".pdf":
-                read_pdf(src, a.book_pages, name)
+                read_pdf(src, f, a.book_pages, name)
+            elif ext == ".doc":  # by way of PDF, not .docx: its equations and figures can then be viewed
+                read_pdf(src, convert_office(f, "pdf", src_work), a.book_pages, name)
             elif ext == ".pptx":
-                read_pptx(src, work)
+                read_pptx(src, f, src_work)
+            elif ext == ".ppt":  # by way of .pptx, not PDF: a PDF would lose the speaker notes
+                read_pptx(src, convert_office(f, "pptx", src_work), src_work)
             elif ext == ".docx":
                 read_docx(src)
             elif ext in IMG_EXT:
-                read_image(src, work)
+                read_image(src, src_work)
             elif ext in {".md", ".txt", ".markdown"}:
                 src.pages.append(Page(1, f.read_text(encoding="utf-8", errors="replace"), []))
             else:
@@ -441,6 +478,8 @@ def main() -> int:
             src.note = f"讀取失敗：{e}"
         if wanted is not None and ext != ".pdf":
             src.pages = [pg for pg in src.pages if pg.n in wanted]
+        renamed = f"檔名重複，這份的輸出檔名是 `{name}`" if name != base and (src.pages or src.outline) else ""
+        src.note = "；".join(n for n in (src.note, same_document(src, sources), renamed) if n)
         sources.append(src)
         names.append(name)
 

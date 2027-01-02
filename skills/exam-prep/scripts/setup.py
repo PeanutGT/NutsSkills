@@ -130,7 +130,7 @@ def check() -> tuple[list[str], list[str]]:
     row(font if font is not None else None, "中文字型（Noto CJK）",
         "sudo apt-get install fonts-noto-cjk；缺字型時 PDF 中文會變成方框", required=font is not None)
     soffice = shutil.which("soffice") or any(Path(p).exists() for p in SOFFICE_PATHS)
-    row(bool(soffice) or None, "LibreOffice（選用）", "", required=False)
+    row(bool(soffice) or None, "LibreOffice（選用，讀舊格式 .ppt／.doc 與把投影片轉成圖片時需要）", "", required=False)
     row(shutil.which("pandoc") is not None or None, "pandoc（選用）", "", required=False)
     return lines, missing
 
